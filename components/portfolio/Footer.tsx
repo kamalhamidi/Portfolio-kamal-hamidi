@@ -39,8 +39,15 @@ export default function Footer({ profile }: FooterProps) {
                     </p>
 
                     <a
+                        href="/privacy-policy"
+                        className="text-xs text-text-secondary/70 hover:text-text-primary transition-opacity duration-300"
+                    >
+                        Privacy Policy
+                    </a>
+
+                    <a
                         href="/admin/login"
-                        className="text-xs text-text-secondary/10 hover:text-text-secondary/100 transition-opacity duration-300"
+                        className="text-xs text-text-secondary/70 hover:text-text-primary transition-opacity duration-300"
                     >
                         Admin
                     </a>
