@@ -48,14 +48,19 @@ export default function ContactSection({ profile }: ContactSectionProps) {
     ].filter((l) => l.url);
 
     return (
-        <section id="contact" ref={sectionRef} className="relative py-32 px-6 bg-bg-secondary/30">
-            <div className="max-w-4xl mx-auto text-center">
+        <section id="contact" ref={sectionRef} className="relative py-32 px-6 overflow-hidden">
+            {/* Backdrop glow */}
+            <div className="absolute inset-0 pointer-events-none">
+                <div className="absolute left-1/2 top-1/3 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-accent/5 blur-[120px]" />
+            </div>
+
+            <div className="relative max-w-4xl mx-auto text-center">
                 <motion.p
-                    className="section-label"
+                    className="section-label justify-center"
                     initial={{ opacity: 0, x: -20 }}
                     animate={inView ? { opacity: 1, x: 0 } : {}}
                 >
-          // 05 CONTACT
+                    // 05 Contact
                 </motion.p>
 
                 {/* Heading */}
@@ -63,12 +68,12 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={inView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.2 }}
-                    className="mb-8"
+                    className="mt-6 mb-8"
                 >
                     <h2 className="text-4xl md:text-6xl font-display font-light text-text-primary leading-tight">
                         Let&apos;s build something
                     </h2>
-                    <h2 className="text-4xl md:text-6xl font-display font-light italic text-accent">
+                    <h2 className="text-4xl md:text-6xl font-display font-light italic gradient-text-shimmer">
                         remarkable.
                     </h2>
                 </motion.div>
@@ -83,7 +88,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     >
                         <button
                             onClick={handleCopy}
-                            className="inline-flex items-center gap-3 text-lg md:text-2xl font-body text-text-secondary hover:text-accent transition-colors group"
+                            className="inline-flex items-center gap-3 text-lg md:text-2xl font-body text-text-secondary hover:text-accent transition-colors group link-underline"
                         >
                             {profile.email}
                             {copied ? (
@@ -108,7 +113,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                             href={link.url!}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-sm text-text-secondary hover:text-accent hover:border-accent/30 hover:bg-accent/5 transition-all duration-200"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-sm text-text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/5 hover:-translate-y-0.5 transition-all duration-300"
                             aria-label={link.label}
                         >
                             <link.icon size={16} />
@@ -123,11 +128,11 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={inView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.5 }}
-                    className="glass-card p-8 text-left space-y-5"
+                    className="glass-card p-8 md:p-10 text-left space-y-5 !transform-none"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
-                            <label htmlFor="contact-name" className="block text-sm text-text-secondary mb-1.5">
+                            <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-wider text-text-secondary mb-2">
                                 Name
                             </label>
                             <input
@@ -136,12 +141,12 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                                 required
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="admin-input"
+                                className="input-field"
                                 placeholder="Your name"
                             />
                         </div>
                         <div>
-                            <label htmlFor="contact-email" className="block text-sm text-text-secondary mb-1.5">
+                            <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-wider text-text-secondary mb-2">
                                 Email
                             </label>
                             <input
@@ -150,14 +155,14 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="admin-input"
+                                className="input-field"
                                 placeholder="your@email.com"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label htmlFor="contact-subject" className="block text-sm text-text-secondary mb-1.5">
+                        <label htmlFor="contact-subject" className="block text-xs font-mono uppercase tracking-wider text-text-secondary mb-2">
                             Subject
                         </label>
                         <input
@@ -166,13 +171,13 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                             required
                             value={formData.subject}
                             onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                            className="admin-input"
+                            className="input-field"
                             placeholder="What's this about?"
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="contact-message" className="block text-sm text-text-secondary mb-1.5">
+                        <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-wider text-text-secondary mb-2">
                             Message
                         </label>
                         <textarea
@@ -181,16 +186,12 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                             rows={5}
                             value={formData.message}
                             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                            className="admin-input resize-none"
+                            className="input-field resize-none"
                             placeholder="Tell me about your project..."
                         />
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={sending}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-accent text-bg-primary text-sm font-medium hover:opacity-90 transition-all disabled:opacity-50"
-                    >
+                    <button type="submit" disabled={sending} className="btn-primary disabled:opacity-50">
                         {sending ? (
                             <>
                                 <Loader2 size={16} className="animate-spin" />

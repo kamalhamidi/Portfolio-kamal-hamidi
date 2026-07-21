@@ -5,6 +5,7 @@ import { motion, useInView } from 'framer-motion';
 import { Award, ExternalLink, Calendar, ShieldCheck } from 'lucide-react';
 import type { Certification } from '@/types';
 import { formatDate } from '@/lib/utils';
+import SectionHeading from './SectionHeading';
 
 interface CertificationsSectionProps {
     certifications: Certification[];
@@ -15,15 +16,14 @@ export default function CertificationsSection({ certifications }: Certifications
     const inView = useInView(sectionRef, { once: true, margin: '-100px' });
 
     return (
-        <section id="certifications" ref={sectionRef} className="relative py-32 px-6">
+        <section id="certifications" ref={sectionRef} className="relative py-32 px-6 overflow-hidden">
             <div className="max-w-7xl mx-auto">
-                <motion.p
-                    className="section-label"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={inView ? { opacity: 1, x: 0 } : {}}
-                >
-          // 04 CERTIFICATIONS
-                </motion.p>
+                <SectionHeading
+                    label="// 04 Certifications"
+                    title={<>Proof of <em>craft</em></>}
+                    ghost="CERTIFIED"
+                    inView={inView}
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {certifications.map((cert, i) => (
@@ -40,7 +40,7 @@ export default function CertificationsSection({ certifications }: Certifications
 
                                 {/* Front content (always visible) */}
                                 <div>
-                                    <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
+                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-[#7b61ff]/10 border border-accent/20 flex items-center justify-center mb-4 group-hover:shadow-[0_0_20px_rgba(0,212,255,0.25)] transition-shadow duration-300">
                                         <Award size={24} className="text-accent" />
                                     </div>
 
@@ -49,7 +49,7 @@ export default function CertificationsSection({ certifications }: Certifications
                                     </h4>
 
                                     {cert.issuer && (
-                                        <p className="text-sm text-text-secondary">{cert.issuer}</p>
+                                        <p className="text-sm text-accent/70">{cert.issuer}</p>
                                     )}
                                 </div>
 
@@ -59,7 +59,7 @@ export default function CertificationsSection({ certifications }: Certifications
                                 </div>
 
                                 {/* Hover overlay with credential details */}
-                                <div className="absolute inset-0 bg-[#16162a] p-6 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl border border-white/[0.07]">
+                                <div className="absolute inset-0 bg-bg-elevated/95 backdrop-blur-sm p-6 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl border border-accent/20 z-10">
                                     <div>
                                         <div className="flex items-center gap-2 mb-4">
                                             <ShieldCheck size={16} className="text-accent" />
@@ -71,7 +71,7 @@ export default function CertificationsSection({ certifications }: Certifications
                                         {cert.credential_id && (
                                             <div className="mb-3">
                                                 <p className="text-xs text-text-secondary mb-0.5">Credential ID</p>
-                                                <p className="text-sm font-mono text-text-primary">{cert.credential_id}</p>
+                                                <p className="text-sm font-mono text-text-primary break-all">{cert.credential_id}</p>
                                             </div>
                                         )}
 
@@ -95,7 +95,7 @@ export default function CertificationsSection({ certifications }: Certifications
                                             href={cert.verify_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-bg-primary text-sm font-medium hover:opacity-90 transition-opacity w-fit"
+                                            className="btn-primary !py-2 !px-4 w-fit text-sm"
                                         >
                                             <ExternalLink size={14} />
                                             Verify

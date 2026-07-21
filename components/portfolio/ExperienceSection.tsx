@@ -5,6 +5,8 @@ import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Briefcase, GraduationCap, MapPin, Calendar } from 'lucide-react';
 import type { Experience } from '@/types';
 import { formatDateRange } from '@/lib/utils';
+import SectionHeading from './SectionHeading';
+import SpotlightCard from './SpotlightCard';
 
 interface ExperienceSectionProps {
     experience: Experience[];
@@ -29,19 +31,18 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
     ];
 
     return (
-        <section id="experience" ref={sectionRef} className="relative py-32 px-6">
+        <section id="experience" ref={sectionRef} className="relative py-32 px-6 overflow-hidden">
             <div className="max-w-5xl mx-auto">
-                <motion.p
-                    className="section-label"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={inView ? { opacity: 1, x: 0 } : {}}
-                >
-          // 02 EXPERIENCE
-                </motion.p>
+                <SectionHeading
+                    label="// 02 Experience"
+                    title={<>The journey <em>so far</em></>}
+                    ghost="JOURNEY"
+                    inView={inView}
+                />
 
                 {/* Filter Tabs */}
                 <motion.div
-                    className="flex gap-2 mb-16"
+                    className="inline-flex gap-1 mb-16 p-1.5 rounded-full glass"
                     initial={{ opacity: 0, y: 20 }}
                     animate={inView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.2 }}
@@ -74,7 +75,7 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                     {/* Center line */}
                     <div className="hidden md:block timeline-line" />
                     {/* Mobile line */}
-                    <div className="md:hidden absolute left-[20px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-accent to-transparent" />
+                    <div className="md:hidden absolute left-[20px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-accent/50 to-transparent" />
 
                     <AnimatePresence mode="wait">
                         <motion.div
@@ -98,25 +99,32 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                                     {/* Timeline dot */}
                                     <div className="hidden md:block timeline-dot" style={{ top: '24px' }} />
                                     {/* Mobile dot */}
-                                    <div className="md:hidden absolute left-[14px] top-6 w-[14px] h-[14px] rounded-full bg-accent border-[3px] border-bg-primary z-10">
+                                    <div className="md:hidden absolute left-[14px] top-6 w-[14px] h-[14px] rounded-full bg-accent border-[3px] border-bg-primary z-10 shadow-[0_0_16px_rgba(0,212,255,0.6)]">
                                         <span className="absolute inset-0 rounded-full border-2 border-accent animate-pulse-ring" />
                                     </div>
 
                                     {/* Card */}
-                                    <div
-                                        className={`glass-card p-6 flex-1 ml-12 md:ml-0 ${index % 2 === 0 ? 'md:mr-[calc(50%+2rem)]' : 'md:ml-[calc(50%+2rem)]'
+                                    <SpotlightCard
+                                        className={`p-6 flex-1 ml-12 md:ml-0 ${index % 2 === 0 ? 'md:mr-[calc(50%+2rem)]' : 'md:ml-[calc(50%+2rem)]'
                                             }`}
                                     >
-                                        {/* Type badge */}
-                                        <div className="flex items-center gap-2 mb-3">
-                                            {item.type === 'experience' ? (
-                                                <Briefcase size={14} className="text-accent" />
-                                            ) : (
-                                                <GraduationCap size={14} className="text-accent" />
+                                        {/* Type badge + date */}
+                                        <div className="flex items-center justify-between gap-2 mb-3">
+                                            <div className="flex items-center gap-2">
+                                                {item.type === 'experience' ? (
+                                                    <Briefcase size={14} className="text-accent" />
+                                                ) : (
+                                                    <GraduationCap size={14} className="text-accent" />
+                                                )}
+                                                <span className="text-xs font-mono text-accent uppercase tracking-wider">
+                                                    {item.type === 'experience' ? 'Work' : 'Education'}
+                                                </span>
+                                            </div>
+                                            {item.is_current && (
+                                                <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
+                                                    Current
+                                                </span>
                                             )}
-                                            <span className="text-xs font-mono text-accent uppercase tracking-wider">
-                                                {item.type === 'experience' ? 'Work' : 'Education'}
-                                            </span>
                                         </div>
 
                                         <h3 className="text-lg font-body font-medium text-text-primary">
@@ -124,7 +132,7 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                                         </h3>
 
                                         {item.organization && (
-                                            <p className="text-text-secondary text-sm mt-1">
+                                            <p className="text-accent/80 text-sm mt-1 font-body">
                                                 {item.organization}
                                             </p>
                                         )}
@@ -153,14 +161,14 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                                                 {item.tags.map((tag) => (
                                                     <span
                                                         key={tag}
-                                                        className="px-2 py-0.5 text-xs font-mono rounded bg-accent/10 text-accent/80"
+                                                        className="px-2 py-0.5 text-xs font-mono rounded-md bg-accent/10 text-accent/80 border border-accent/10"
                                                     >
                                                         {tag}
                                                     </span>
                                                 ))}
                                             </div>
                                         )}
-                                    </div>
+                                    </SpotlightCard>
                                 </motion.div>
                             ))}
                         </motion.div>
