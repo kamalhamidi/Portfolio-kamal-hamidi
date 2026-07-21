@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Github, Star, ArrowUpRight } from 'lucide-react';
+import { ExternalLink, Github, Star, ArrowUpRight, X } from 'lucide-react';
 import type { Project, ProjectCategory } from '@/types';
 import SectionHeading from './SectionHeading';
 import SpotlightCard from './SpotlightCard';
@@ -19,6 +19,24 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
     const inView = useInView(sectionRef, { once: true, margin: '-100px' });
     const [activeCategory, setActiveCategory] = useState<string>('all');
     const [showAll, setShowAll] = useState(false);
+    const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+    useEffect(() => {
+        if (!selectedProject) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setSelectedProject(null);
+        };
+        window.addEventListener('keydown', closeOnEscape);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [selectedProject]);
 
     // Only show tabs for categories that actually have visible projects
     const visibleCategories = useMemo(
@@ -47,6 +65,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
     };
 
     return (
+        <>
         <section id="projects" ref={sectionRef} className="relative py-32 px-6 bg-bg-secondary/50 overflow-hidden">
             <div className="max-w-7xl mx-auto">
                 <SectionHeading
@@ -96,7 +115,19 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                         transition={{ delay: 0.2 }}
                         className="mb-16"
                     >
-                        <SpotlightCard className="overflow-hidden">
+                        <SpotlightCard
+                            className="overflow-hidden cursor-pointer"
+                            onClick={() => setSelectedProject(featured)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    setSelectedProject(featured);
+                                }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`View full details for ${featured.name}`}
+                        >
                             <div className="grid grid-cols-1 lg:grid-cols-2">
                                 {/* Image */}
                                 <div className="relative h-64 lg:h-auto overflow-hidden bg-bg-elevated group">
@@ -159,6 +190,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                                 href={featured.github_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
+                                                onClick={(event) => event.stopPropagation()}
                                                 className="btn-ghost !py-2.5 !px-5"
                                             >
                                                 <Github size={16} />
@@ -170,6 +202,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                                 href={featured.live_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
+                                                onClick={(event) => event.stopPropagation()}
                                                 className="btn-primary !py-2.5 !px-5"
                                             >
                                                 <ExternalLink size={16} />
@@ -201,7 +234,19 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                 animate={inView ? { opacity: 1, y: 0 } : {}}
                                 transition={{ delay: 0.1 + i * 0.07 }}
                             >
-                                <SpotlightCard className="group h-full min-h-[420px] flex flex-col">
+                                <SpotlightCard
+                                    className="group h-full min-h-[420px] flex flex-col cursor-pointer"
+                                    onClick={() => setSelectedProject(project)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === 'Enter' || event.key === ' ') {
+                                            event.preventDefault();
+                                            setSelectedProject(project);
+                                        }
+                                    }}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`View full details for ${project.name}`}
+                                >
                                     {/* Image */}
                                     <div className="relative h-48 shrink-0 overflow-hidden bg-bg-elevated">
                                         {project.image_url ? (
@@ -233,6 +278,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                                         href={project.github_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
+                                                        onClick={(event) => event.stopPropagation()}
                                                         className="p-2.5 rounded-full glass text-text-primary hover:text-accent hover:scale-110 transition-all"
                                                         aria-label={`View ${project.name} source code`}
                                                     >
@@ -244,6 +290,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                                         href={project.live_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
+                                                        onClick={(event) => event.stopPropagation()}
                                                         className="p-2.5 rounded-full glass text-text-primary hover:text-accent hover:scale-110 transition-all"
                                                         aria-label={`View ${project.name} live demo`}
                                                     >
@@ -308,5 +355,127 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                 )}
             </div>
         </section>
+
+        <AnimatePresence>
+            {selectedProject && (
+                <motion.div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) setSelectedProject(null);
+                    }}
+                    role="presentation"
+                >
+                    <div
+                        className="absolute inset-0 bg-bg-primary/90 backdrop-blur-md"
+                        onMouseDown={() => setSelectedProject(null)}
+                    />
+
+                    <motion.div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="project-dialog-title"
+                        className="relative z-10 w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-accent/20 bg-bg-elevated shadow-[0_24px_100px_rgba(0,0,0,0.65)]"
+                        initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.97 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setSelectedProject(null)}
+                            className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-bg-primary/75 text-text-secondary backdrop-blur-md transition-colors hover:border-accent/40 hover:text-accent"
+                            aria-label="Close project details"
+                            autoFocus
+                        >
+                            <X size={18} />
+                        </button>
+
+                        {selectedProject.image_url && (
+                            <div className="relative h-56 md:h-80 overflow-hidden">
+                                <img
+                                    src={selectedProject.image_url}
+                                    alt={selectedProject.name}
+                                    className="h-full w-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-bg-elevated via-transparent to-transparent" />
+                            </div>
+                        )}
+
+                        <div className="p-6 md:p-10">
+                            <div className="mb-4 flex flex-wrap items-center gap-2">
+                                {selectedProject.featured && (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-accent">
+                                        <Star size={11} className="fill-accent" />
+                                        Featured
+                                    </span>
+                                )}
+                                {categoryName(selectedProject.category_id) && (
+                                    <span className="rounded-full border border-[#7b61ff]/25 bg-[#7b61ff]/10 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#a08dff]">
+                                        {categoryName(selectedProject.category_id)}
+                                    </span>
+                                )}
+                            </div>
+
+                            <h3
+                                id="project-dialog-title"
+                                className="mb-5 pr-10 text-3xl font-display font-light text-text-primary md:text-5xl"
+                            >
+                                {selectedProject.name}
+                            </h3>
+
+                            <p className="whitespace-pre-line text-base leading-8 text-text-secondary">
+                                {selectedProject.long_description ||
+                                    selectedProject.description ||
+                                    'No detailed description has been added yet.'}
+                            </p>
+
+                            {selectedProject.tags?.length > 0 && (
+                                <div className="mt-7 flex flex-wrap gap-2">
+                                    {selectedProject.tags.map((tag) => (
+                                        <span
+                                            key={tag}
+                                            className="rounded-md border border-accent/10 bg-accent/10 px-2.5 py-1 text-xs font-mono text-accent/80"
+                                        >
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            {(selectedProject.github_url || selectedProject.live_url) && (
+                                <div className="mt-8 flex flex-wrap gap-3 border-t border-border pt-6">
+                                    {selectedProject.github_url && (
+                                        <a
+                                            href={selectedProject.github_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn-ghost !px-5 !py-2.5"
+                                        >
+                                            <Github size={16} />
+                                            Source Code
+                                        </a>
+                                    )}
+                                    {selectedProject.live_url && (
+                                        <a
+                                            href={selectedProject.live_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn-primary !px-5 !py-2.5"
+                                        >
+                                            <ExternalLink size={16} />
+                                            Live Demo
+                                        </a>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+        </>
     );
 }
