@@ -6,10 +6,19 @@ import TopBar from '@/components/admin/TopBar';
 import DataTable, { type Column } from '@/components/admin/DataTable';
 import FormModal from '@/components/admin/FormModal';
 import { createClient } from '@/lib/supabase/client';
-import { createProject, updateProject, deleteProject, uploadFile } from '@/lib/actions';
+import {
+    createProject,
+    updateProject,
+    deleteProject,
+    uploadFile,
+    createProjectCategory,
+    updateProjectCategory,
+    deleteProjectCategory,
+    toggleProjectHomeVisibility,
+} from '@/lib/actions';
 import { toast } from 'sonner';
-import { Loader2, Plus, Star, Upload, X } from 'lucide-react';
-import type { Project } from '@/types';
+import { Loader2, Plus, Star, Upload, X, Eye, EyeOff, FolderTree, Pencil, Trash2, Check } from 'lucide-react';
+import type { Project, ProjectCategory } from '@/types';
 
 const emptyProject: Omit<Project, 'id' | 'created_at'> = {
     name: '',
@@ -20,6 +29,8 @@ const emptyProject: Omit<Project, 'id' | 'created_at'> = {
     github_url: null,
     live_url: null,
     featured: false,
+    category_id: null,
+    show_on_home: true,
     sort_order: 0,
 };
 
@@ -27,6 +38,7 @@ export default function ProjectsPage() {
     const router = useRouter();
     const supabase = createClient();
     const [projects, setProjects] = useState<Project[]>([]);
+    const [categories, setCategories] = useState<ProjectCategory[]>([]);
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<Project | null>(null);
@@ -34,13 +46,80 @@ export default function ProjectsPage() {
     const [saving, setSaving] = useState(false);
     const [newTag, setNewTag] = useState('');
 
-    const fetchProjects = useCallback(async () => {
-        const { data } = await supabase.from('projects').select('*').order('sort_order');
-        setProjects((data ?? []) as Project[]);
+    // Category management state
+    const [newCategory, setNewCategory] = useState('');
+    const [addingCategory, setAddingCategory] = useState(false);
+    const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+    const [editingCategoryName, setEditingCategoryName] = useState('');
+
+    const fetchData = useCallback(async () => {
+        const [projectsRes, categoriesRes] = await Promise.all([
+            supabase.from('projects').select('*').order('sort_order'),
+            supabase.from('project_categories').select('*').order('sort_order'),
+        ]);
+        setProjects((projectsRes.data ?? []) as Project[]);
+        setCategories((categoriesRes.data ?? []) as ProjectCategory[]);
         setLoading(false);
     }, [supabase]);
 
-    useEffect(() => { fetchProjects(); }, [fetchProjects]);
+    useEffect(() => { fetchData(); }, [fetchData]);
+
+    const categoryName = (id: string | null) =>
+        categories.find((c) => c.id === id)?.name ?? '—';
+
+    // ─── Category actions ───
+
+    const handleAddCategory = async () => {
+        const name = newCategory.trim();
+        if (!name) return;
+        setAddingCategory(true);
+        const result = await createProjectCategory({ name, sort_order: categories.length });
+        if (result.success) {
+            toast.success(`Category "${name}" created!`);
+            setNewCategory('');
+            fetchData();
+            router.refresh();
+        } else {
+            toast.error(result.error || 'Failed to create category');
+        }
+        setAddingCategory(false);
+    };
+
+    const handleRenameCategory = async (cat: ProjectCategory) => {
+        const name = editingCategoryName.trim();
+        if (!name || name === cat.name) {
+            setEditingCategoryId(null);
+            return;
+        }
+        const result = await updateProjectCategory(cat.id, { name, sort_order: cat.sort_order });
+        if (result.success) {
+            toast.success('Category renamed!');
+            fetchData();
+            router.refresh();
+        } else {
+            toast.error(result.error || 'Failed to rename category');
+        }
+        setEditingCategoryId(null);
+    };
+
+    const handleDeleteCategory = async (cat: ProjectCategory) => {
+        const count = projects.filter((p) => p.category_id === cat.id).length;
+        const warning = count > 0
+            ? `Delete "${cat.name}"? ${count} project(s) will become uncategorized.`
+            : `Delete "${cat.name}"?`;
+        if (!confirm(warning)) return;
+
+        const result = await deleteProjectCategory(cat.id);
+        if (result.success) {
+            toast.success('Category deleted');
+            fetchData();
+            router.refresh();
+        } else {
+            toast.error(result.error || 'Failed to delete category');
+        }
+    };
+
+    // ─── Project actions ───
 
     const openCreate = () => {
         setEditing(null);
@@ -59,6 +138,8 @@ export default function ProjectsPage() {
             github_url: project.github_url,
             live_url: project.live_url,
             featured: project.featured,
+            category_id: project.category_id ?? null,
+            show_on_home: project.show_on_home ?? true,
             sort_order: project.sort_order,
         });
         setModalOpen(true);
@@ -101,7 +182,7 @@ export default function ProjectsPage() {
         if (result.success) {
             toast.success(editing ? 'Project updated!' : 'Project created!');
             setModalOpen(false);
-            fetchProjects();
+            fetchData();
             router.refresh();
         } else {
             toast.error(result.error || 'Failed to save');
@@ -118,6 +199,20 @@ export default function ProjectsPage() {
             router.refresh();
         } else {
             toast.error(result.error || 'Failed to delete');
+        }
+    };
+
+    const handleToggleHome = async (project: Project) => {
+        const next = !project.show_on_home;
+        // Optimistic update
+        setProjects(projects.map((p) => p.id === project.id ? { ...p, show_on_home: next } : p));
+        const result = await toggleProjectHomeVisibility(project.id, next);
+        if (result.success) {
+            toast.success(next ? 'Shown on homepage' : 'Hidden from homepage');
+            router.refresh();
+        } else {
+            setProjects(projects.map((p) => p.id === project.id ? { ...p, show_on_home: !next } : p));
+            toast.error(result.error || 'Failed to update visibility');
         }
     };
 
@@ -141,6 +236,18 @@ export default function ProjectsPage() {
             ),
         },
         {
+            key: 'category',
+            label: 'Category',
+            render: (p) => (
+                <span className={`px-2 py-0.5 text-[11px] rounded-full font-mono ${p.category_id
+                        ? 'bg-[#7b61ff]/10 text-[#a08dff] border border-[#7b61ff]/25'
+                        : 'text-text-secondary'
+                    }`}>
+                    {categoryName(p.category_id)}
+                </span>
+            ),
+        },
+        {
             key: 'tags',
             label: 'Tags',
             render: (p) => (
@@ -161,6 +268,23 @@ export default function ProjectsPage() {
             label: 'Featured',
             render: (p) => p.featured ? <Star size={14} className="text-accent fill-accent" /> : null,
         },
+        {
+            key: 'show_on_home',
+            label: 'Homepage',
+            render: (p) => (
+                <button
+                    onClick={() => handleToggleHome(p)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] rounded-full border transition-colors ${p.show_on_home
+                            ? 'bg-green-500/10 text-green-400 border-green-500/25 hover:bg-green-500/20'
+                            : 'bg-bg-elevated text-text-secondary border-border hover:text-text-primary'
+                        }`}
+                    title={p.show_on_home ? 'Click to hide from homepage' : 'Click to show on homepage'}
+                >
+                    {p.show_on_home ? <Eye size={12} /> : <EyeOff size={12} />}
+                    {p.show_on_home ? 'Visible' : 'Hidden'}
+                </button>
+            ),
+        },
     ];
 
     return (
@@ -176,15 +300,110 @@ export default function ProjectsPage() {
                 }
             />
 
-            <div className="p-6">
+            <div className="p-6 space-y-6">
                 {loading ? (
                     <div className="flex items-center justify-center h-64">
                         <Loader2 className="animate-spin text-accent" size={24} />
                     </div>
                 ) : (
-                    <div className="admin-card">
-                        <DataTable columns={columns} data={projects} onEdit={openEdit} onDelete={handleDelete} />
-                    </div>
+                    <>
+                        {/* Categories manager */}
+                        <div className="admin-card">
+                            <div className="flex items-center gap-2 mb-4">
+                                <FolderTree size={16} className="text-accent" />
+                                <h3 className="text-sm font-medium text-text-primary">Project Sections</h3>
+                                <span className="text-xs text-text-secondary">
+                                    — group projects into sections (Games, Web, IA, Data, ...)
+                                </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 mb-4">
+                                {categories.map((cat) => {
+                                    const count = projects.filter((p) => p.category_id === cat.id).length;
+                                    const isEditing = editingCategoryId === cat.id;
+                                    return (
+                                        <div
+                                            key={cat.id}
+                                            className="group inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full bg-bg-elevated border border-border text-sm"
+                                        >
+                                            {isEditing ? (
+                                                <>
+                                                    <input
+                                                        autoFocus
+                                                        value={editingCategoryName}
+                                                        onChange={(e) => setEditingCategoryName(e.target.value)}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter') handleRenameCategory(cat);
+                                                            if (e.key === 'Escape') setEditingCategoryId(null);
+                                                        }}
+                                                        className="bg-transparent outline-none text-text-primary w-24 text-sm"
+                                                    />
+                                                    <button
+                                                        onClick={() => handleRenameCategory(cat)}
+                                                        className="p-1 rounded-full hover:bg-accent/10 text-accent"
+                                                        aria-label="Save category name"
+                                                    >
+                                                        <Check size={12} />
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="text-text-primary">{cat.name}</span>
+                                                    <span className="text-[10px] text-text-secondary font-mono">
+                                                        {count}
+                                                    </span>
+                                                    <button
+                                                        onClick={() => {
+                                                            setEditingCategoryId(cat.id);
+                                                            setEditingCategoryName(cat.name);
+                                                        }}
+                                                        className="p-1 rounded-full opacity-0 group-hover:opacity-100 hover:bg-accent/10 text-text-secondary hover:text-accent transition-all"
+                                                        aria-label={`Rename ${cat.name}`}
+                                                    >
+                                                        <Pencil size={11} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDeleteCategory(cat)}
+                                                        className="p-1 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-all"
+                                                        aria-label={`Delete ${cat.name}`}
+                                                    >
+                                                        <Trash2 size={11} />
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                                {categories.length === 0 && (
+                                    <span className="text-xs text-text-secondary">No sections yet — add your first one below.</span>
+                                )}
+                            </div>
+
+                            <div className="flex gap-2 max-w-sm">
+                                <input
+                                    type="text"
+                                    value={newCategory}
+                                    onChange={(e) => setNewCategory(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+                                    className="admin-input flex-1"
+                                    placeholder="New section name (e.g. Games)"
+                                />
+                                <button
+                                    onClick={handleAddCategory}
+                                    disabled={addingCategory || !newCategory.trim()}
+                                    className="admin-btn admin-btn-primary disabled:opacity-50"
+                                >
+                                    {addingCategory ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Projects table */}
+                        <div className="admin-card">
+                            <DataTable columns={columns} data={projects} onEdit={openEdit} onDelete={handleDelete} />
+                        </div>
+                    </>
                 )}
             </div>
 
@@ -203,6 +422,21 @@ export default function ProjectsPage() {
                             onChange={(e) => setForm({ ...form, name: e.target.value })}
                             className="admin-input"
                         />
+                    </div>
+
+                    {/* Category */}
+                    <div>
+                        <label className="block text-xs text-text-secondary mb-1">Section</label>
+                        <select
+                            value={form.category_id ?? ''}
+                            onChange={(e) => setForm({ ...form, category_id: e.target.value || null })}
+                            className="admin-input"
+                        >
+                            <option value="">— No section —</option>
+                            {categories.map((cat) => (
+                                <option key={cat.id} value={cat.id}>{cat.name}</option>
+                            ))}
+                        </select>
                     </div>
 
                     <div>
@@ -284,8 +518,8 @@ export default function ProjectsPage() {
                         />
                     </div>
 
-                    {/* Featured + Sort */}
-                    <div className="flex items-center gap-6">
+                    {/* Featured + Homepage + Sort */}
+                    <div className="flex flex-wrap items-center gap-6">
                         <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                             <input
                                 type="checkbox"
@@ -295,7 +529,16 @@ export default function ProjectsPage() {
                             />
                             Featured
                         </label>
-                        <div className="flex-1">
+                        <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={form.show_on_home}
+                                onChange={(e) => setForm({ ...form, show_on_home: e.target.checked })}
+                                className="w-4 h-4 accent-[var(--accent)]"
+                            />
+                            Show on homepage
+                        </label>
+                        <div className="flex-1 min-w-[100px]">
                             <label className="block text-xs text-text-secondary mb-1">Sort Order</label>
                             <input
                                 type="number"

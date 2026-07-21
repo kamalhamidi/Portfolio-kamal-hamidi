@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS profiles (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Project categories/sections (games, web, ia, data, ...)
+CREATE TABLE IF NOT EXISTS project_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL UNIQUE,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Projects
 CREATE TABLE IF NOT EXISTS projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -43,6 +51,8 @@ CREATE TABLE IF NOT EXISTS projects (
   github_url TEXT,
   live_url TEXT,
   featured BOOLEAN DEFAULT false,
+  category_id UUID REFERENCES project_categories(id) ON DELETE SET NULL,
+  show_on_home BOOLEAN DEFAULT true,
   sort_order INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -89,6 +99,7 @@ CREATE TABLE IF NOT EXISTS skills (
 -- ═══════════════════════════════════════════════════
 
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE project_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE experience ENABLE ROW LEVEL SECURITY;
 ALTER TABLE certifications ENABLE ROW LEVEL SECURITY;
@@ -99,6 +110,9 @@ CREATE POLICY "Public read profiles" ON profiles
   FOR SELECT USING (true);
 
 CREATE POLICY "Public read projects" ON projects
+  FOR SELECT USING (true);
+
+CREATE POLICY "Public read project_categories" ON project_categories
   FOR SELECT USING (true);
 
 CREATE POLICY "Public read experience" ON experience
@@ -127,6 +141,15 @@ CREATE POLICY "Auth update projects" ON projects
   FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 
 CREATE POLICY "Auth delete projects" ON projects
+  FOR DELETE TO authenticated USING (true);
+
+CREATE POLICY "Auth insert project_categories" ON project_categories
+  FOR INSERT TO authenticated WITH CHECK (true);
+
+CREATE POLICY "Auth update project_categories" ON project_categories
+  FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+
+CREATE POLICY "Auth delete project_categories" ON project_categories
   FOR DELETE TO authenticated USING (true);
 
 CREATE POLICY "Auth insert experience" ON experience

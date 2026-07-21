@@ -10,6 +10,7 @@ import Footer from '@/components/portfolio/Footer';
 import {
     getProfile,
     getProjects,
+    getProjectCategories,
     getExperience,
     getCertifications,
     getSkills,
@@ -18,9 +19,10 @@ import {
 export const revalidate = 3600; // ISR: revalidate every hour
 
 export default async function HomePage() {
-    const [profile, projects, experience, certifications, skills] = await Promise.all([
+    const [profile, projects, categories, experience, certifications, skills] = await Promise.all([
         getProfile(),
-        getProjects(),
+        getProjects({ homeOnly: true }),
+        getProjectCategories(),
         getExperience(),
         getCertifications(),
         getSkills(),
@@ -32,7 +34,7 @@ export default async function HomePage() {
             <HeroSection profile={profile} />
             <AboutSection profile={profile} skills={skills} />
             <ExperienceSection experience={experience} />
-            <ProjectsSection projects={projects} />
+            <ProjectsSection projects={projects} categories={categories} />
             <CertificationsSection certifications={certifications} />
             <SkillsSection skills={skills} />
             <ContactSection profile={profile} />

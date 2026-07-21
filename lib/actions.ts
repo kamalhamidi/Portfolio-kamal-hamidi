@@ -36,6 +36,13 @@ const projectSchema = z.object({
     github_url: z.union([z.string().url(), z.literal(''), z.null()]),
     live_url: z.union([z.string().url(), z.literal(''), z.null()]),
     featured: z.boolean(),
+    category_id: z.string().uuid().nullable(),
+    show_on_home: z.boolean(),
+    sort_order: z.number().int(),
+});
+
+const projectCategorySchema = z.object({
+    name: z.string().min(1, 'Category name is required'),
     sort_order: z.number().int(),
 });
 
@@ -245,6 +252,96 @@ export async function deleteProject(id: string): Promise<ActionResult> {
         return { success: true };
     } catch (err) {
         const message = err instanceof Error ? err.message : 'Failed to delete project';
+        return { success: false, error: message };
+    }
+}
+
+// ═══════════════════════════════════════════════════
+// PROJECT CATEGORY ACTIONS
+// ═══════════════════════════════════════════════════
+
+export async function createProjectCategory(
+    formData: z.infer<typeof projectCategorySchema>
+): Promise<ActionResult> {
+    try {
+        const validated = projectCategorySchema.parse(formData);
+        const supabase = createClient();
+
+        const { data, error } = await supabase
+            .from('project_categories')
+            .insert(validated)
+            .select()
+            .single();
+
+        if (error) throw new Error(error.message);
+
+        revalidatePath('/');
+        revalidatePath('/admin/projects');
+        return { success: true, data: data as Record<string, unknown> };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to create category';
+        return { success: false, error: message };
+    }
+}
+
+export async function updateProjectCategory(
+    id: string,
+    formData: z.infer<typeof projectCategorySchema>
+): Promise<ActionResult> {
+    try {
+        const validated = projectCategorySchema.parse(formData);
+        const supabase = createClient();
+
+        const { error } = await supabase
+            .from('project_categories')
+            .update(validated)
+            .eq('id', id);
+
+        if (error) throw new Error(error.message);
+
+        revalidatePath('/');
+        revalidatePath('/admin/projects');
+        return { success: true };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to update category';
+        return { success: false, error: message };
+    }
+}
+
+export async function deleteProjectCategory(id: string): Promise<ActionResult> {
+    try {
+        const supabase = createClient();
+        const { error } = await supabase.from('project_categories').delete().eq('id', id);
+
+        if (error) throw new Error(error.message);
+
+        revalidatePath('/');
+        revalidatePath('/admin/projects');
+        return { success: true };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to delete category';
+        return { success: false, error: message };
+    }
+}
+
+export async function toggleProjectHomeVisibility(
+    id: string,
+    showOnHome: boolean
+): Promise<ActionResult> {
+    try {
+        const supabase = createClient();
+        const { error } = await supabase
+            .from('projects')
+            .update({ show_on_home: showOnHome })
+            .eq('id', id);
+
+        if (error) throw new Error(error.message);
+
+        revalidatePath('/');
+        revalidatePath('/admin/projects');
+        return { success: true };
+    } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to update visibility';
         return { success: false, error: message };
     }
 }

@@ -19,6 +19,13 @@ export interface Profile {
     updated_at: string;
 }
 
+export interface ProjectCategory {
+    id: string;
+    name: string;
+    sort_order: number;
+    created_at: string;
+}
+
 export interface Project {
     id: string;
     name: string;
@@ -29,6 +36,8 @@ export interface Project {
     github_url: string | null;
     live_url: string | null;
     featured: boolean;
+    category_id: string | null;
+    show_on_home: boolean;
     sort_order: number;
     created_at: string;
 }

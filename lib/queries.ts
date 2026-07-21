@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import type { Profile, Project, Experience, Certification, Skill } from '@/types';
+import type { Profile, Project, ProjectCategory, Experience, Certification, Skill } from '@/types';
 
 export async function getProfile(): Promise<Profile | null> {
     const supabase = createClient();
@@ -17,13 +17,19 @@ export async function getProfile(): Promise<Profile | null> {
     return data as Profile;
 }
 
-export async function getProjects(): Promise<Project[]> {
+export async function getProjects(options?: { homeOnly?: boolean }): Promise<Project[]> {
     const supabase = createClient();
-    const { data, error } = await supabase
+    let query = supabase
         .from('projects')
         .select('*')
         .order('featured', { ascending: false })
         .order('sort_order', { ascending: true });
+
+    if (options?.homeOnly) {
+        query = query.eq('show_on_home', true);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
         console.error('Error fetching projects:', error.message);
@@ -31,6 +37,21 @@ export async function getProjects(): Promise<Project[]> {
     }
 
     return (data ?? []) as Project[];
+}
+
+export async function getProjectCategories(): Promise<ProjectCategory[]> {
+    const supabase = createClient();
+    const { data, error } = await supabase
+        .from('project_categories')
+        .select('*')
+        .order('sort_order', { ascending: true });
+
+    if (error) {
+        console.error('Error fetching project categories:', error.message);
+        return [];
+    }
+
+    return (data ?? []) as ProjectCategory[];
 }
 
 export async function getProject(id: string): Promise<Project | null> {

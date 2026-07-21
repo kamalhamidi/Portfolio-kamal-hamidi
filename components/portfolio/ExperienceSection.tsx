@@ -2,17 +2,42 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { Briefcase, GraduationCap, MapPin, Calendar } from 'lucide-react';
+import { Briefcase, GraduationCap, MapPin } from 'lucide-react';
 import type { Experience } from '@/types';
 import { formatDateRange } from '@/lib/utils';
 import SectionHeading from './SectionHeading';
-import SpotlightCard from './SpotlightCard';
 
 interface ExperienceSectionProps {
     experience: Experience[];
 }
 
 type FilterType = 'all' | 'experience' | 'formation';
+
+/* Work = cyan, Education = violet */
+const typeStyles = {
+    experience: {
+        label: 'Work',
+        node: 'border-accent/50 bg-accent/10 text-accent',
+        nodeGlow: 'shadow-[0_0_20px_rgba(0,212,255,0.3)]',
+        nodeIdle: 'border-border bg-bg-elevated text-text-secondary group-hover:border-accent/40 group-hover:text-accent',
+        cardHover: 'group-hover:border-accent/25',
+        org: 'text-accent/80',
+        tag: 'bg-accent/[0.07] text-accent/80 border-accent/10',
+        badge: 'bg-accent/10 text-accent border-accent/30',
+        line: 'from-accent/30',
+    },
+    formation: {
+        label: 'Education',
+        node: 'border-[#7b61ff]/60 bg-[#7b61ff]/10 text-[#a08dff]',
+        nodeGlow: 'shadow-[0_0_20px_rgba(123,97,255,0.35)]',
+        nodeIdle: 'border-border bg-bg-elevated text-text-secondary group-hover:border-[#7b61ff]/50 group-hover:text-[#a08dff]',
+        cardHover: 'group-hover:border-[#7b61ff]/30',
+        org: 'text-[#a08dff]',
+        tag: 'bg-[#7b61ff]/[0.08] text-[#a08dff] border-[#7b61ff]/15',
+        badge: 'bg-[#7b61ff]/10 text-[#a08dff] border-[#7b61ff]/35',
+        line: 'from-[#7b61ff]/30',
+    },
+} as const;
 
 export default function ExperienceSection({ experience }: ExperienceSectionProps) {
     const sectionRef = useRef<HTMLElement>(null);
@@ -24,15 +49,15 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
             ? experience
             : experience.filter((e) => e.type === filter);
 
-    const filters: { label: string; value: FilterType }[] = [
-        { label: 'All', value: 'all' },
-        { label: 'Work', value: 'experience' },
-        { label: 'Education', value: 'formation' },
+    const filters: { label: string; value: FilterType; activeClass: string }[] = [
+        { label: 'All', value: 'all', activeClass: 'bg-white/5 border-white/20 text-text-primary' },
+        { label: 'Work', value: 'experience', activeClass: 'bg-accent/10 border-accent/30 text-accent' },
+        { label: 'Education', value: 'formation', activeClass: 'bg-[#7b61ff]/10 border-[#7b61ff]/40 text-[#a08dff]' },
     ];
 
     return (
         <section id="experience" ref={sectionRef} className="relative py-32 px-6 overflow-hidden">
-            <div className="max-w-5xl mx-auto">
+            <div className="max-w-4xl mx-auto">
                 <SectionHeading
                     label="// 02 Experience"
                     title={<>The journey <em>so far</em></>}
@@ -40,146 +65,171 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                     inView={inView}
                 />
 
-                {/* Filter Tabs */}
+                {/* Filter Tabs + color legend */}
                 <motion.div
-                    className="inline-flex gap-1 mb-16 p-1.5 rounded-full glass"
+                    className="flex flex-wrap items-center justify-between gap-4 mb-14"
                     initial={{ opacity: 0, y: 20 }}
                     animate={inView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.2 }}
                 >
-                    {filters.map((f) => (
-                        <button
-                            key={f.value}
-                            onClick={() => setFilter(f.value)}
-                            className="relative px-5 py-2 text-sm rounded-full transition-colors"
-                        >
-                            {filter === f.value && (
-                                <motion.div
-                                    layoutId="activeFilter"
-                                    className="absolute inset-0 bg-accent/10 border border-accent/30 rounded-full"
-                                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                                />
-                            )}
-                            <span
-                                className={`relative z-10 ${filter === f.value ? 'text-accent' : 'text-text-secondary'
-                                    }`}
+                    <div className="inline-flex gap-1 p-1.5 rounded-full glass">
+                        {filters.map((f) => (
+                            <button
+                                key={f.value}
+                                onClick={() => setFilter(f.value)}
+                                className="relative px-5 py-2 text-sm rounded-full transition-colors"
                             >
-                                {f.label}
-                            </span>
-                        </button>
-                    ))}
-                </motion.div>
-
-                {/* Timeline */}
-                <div className="relative">
-                    {/* Center line */}
-                    <div className="hidden md:block timeline-line" />
-                    {/* Mobile line */}
-                    <div className="md:hidden absolute left-[20px] top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-accent/50 to-transparent" />
-
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={filter}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="space-y-12"
-                        >
-                            {filtered.map((item, index) => (
-                                <motion.div
-                                    key={item.id}
-                                    initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-                                    animate={inView ? { opacity: 1, x: 0 } : {}}
-                                    transition={{ delay: 0.3 + index * 0.15, duration: 0.5 }}
-                                    className={`relative flex items-start gap-8 ${index % 2 === 0
-                                            ? 'md:flex-row'
-                                            : 'md:flex-row-reverse'
+                                {filter === f.value && (
+                                    <motion.div
+                                        layoutId="activeFilter"
+                                        className={`absolute inset-0 rounded-full border ${f.activeClass}`}
+                                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                                    />
+                                )}
+                                <span
+                                    className={`relative z-10 ${filter === f.value
+                                            ? f.value === 'experience'
+                                                ? 'text-accent'
+                                                : f.value === 'formation'
+                                                    ? 'text-[#a08dff]'
+                                                    : 'text-text-primary'
+                                            : 'text-text-secondary'
                                         }`}
                                 >
-                                    {/* Timeline dot */}
-                                    <div className="hidden md:block timeline-dot" style={{ top: '24px' }} />
-                                    {/* Mobile dot */}
-                                    <div className="md:hidden absolute left-[14px] top-6 w-[14px] h-[14px] rounded-full bg-accent border-[3px] border-bg-primary z-10 shadow-[0_0_16px_rgba(0,212,255,0.6)]">
-                                        <span className="absolute inset-0 rounded-full border-2 border-accent animate-pulse-ring" />
+                                    {f.label}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Legend */}
+                    <div className="flex items-center gap-5 text-xs font-mono text-text-secondary">
+                        <span className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_8px_rgba(0,212,255,0.6)]" />
+                            Work
+                        </span>
+                        <span className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#7b61ff] shadow-[0_0_8px_rgba(123,97,255,0.6)]" />
+                            Education
+                        </span>
+                    </div>
+                </motion.div>
+
+                {/* Timeline list */}
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={filter}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                    >
+                        {filtered.map((item, index) => {
+                            const style = typeStyles[item.type] ?? typeStyles.experience;
+                            return (
+                                <motion.article
+                                    key={item.id}
+                                    initial={{ opacity: 0, y: 24 }}
+                                    animate={inView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ delay: 0.25 + index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                                    className="group relative grid grid-cols-[auto_1fr] md:grid-cols-[170px_auto_1fr] gap-x-5 md:gap-x-8"
+                                >
+                                    {/* Date — left column on desktop */}
+                                    <div className="hidden md:block pt-6 text-right">
+                                        <p className="text-sm font-mono text-text-secondary leading-snug">
+                                            {formatDateRange(item.start_date, item.end_date, item.is_current)}
+                                        </p>
+                                        {item.is_current && (
+                                            <span className={`inline-block mt-2 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full border ${style.badge}`}>
+                                                Current
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Rail: icon node + connecting line */}
+                                    <div className="relative flex flex-col items-center">
+                                        <div
+                                            className={`relative z-10 mt-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${item.is_current
+                                                    ? `${style.node} ${style.nodeGlow}`
+                                                    : style.nodeIdle
+                                                }`}
+                                        >
+                                            {item.type === 'experience' ? (
+                                                <Briefcase size={16} />
+                                            ) : (
+                                                <GraduationCap size={16} />
+                                            )}
+                                        </div>
+                                        {/* Line below node (hidden for last item) */}
+                                        {index < filtered.length - 1 && (
+                                            <div className={`w-px flex-1 bg-gradient-to-b ${style.line} to-border`} />
+                                        )}
                                     </div>
 
                                     {/* Card */}
-                                    <SpotlightCard
-                                        className={`p-6 flex-1 ml-12 md:ml-0 ${index % 2 === 0 ? 'md:mr-[calc(50%+2rem)]' : 'md:ml-[calc(50%+2rem)]'
-                                            }`}
-                                    >
-                                        {/* Type badge + date */}
-                                        <div className="flex items-center justify-between gap-2 mb-3">
-                                            <div className="flex items-center gap-2">
-                                                {item.type === 'experience' ? (
-                                                    <Briefcase size={14} className="text-accent" />
-                                                ) : (
-                                                    <GraduationCap size={14} className="text-accent" />
-                                                )}
-                                                <span className="text-xs font-mono text-accent uppercase tracking-wider">
-                                                    {item.type === 'experience' ? 'Work' : 'Education'}
-                                                </span>
-                                            </div>
-                                            {item.is_current && (
-                                                <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-green-500/10 text-green-400 border border-green-500/25">
-                                                    Current
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <h3 className="text-lg font-body font-medium text-text-primary">
-                                            {item.title}
-                                        </h3>
-
-                                        {item.organization && (
-                                            <p className="text-accent/80 text-sm mt-1 font-body">
-                                                {item.organization}
-                                            </p>
-                                        )}
-
-                                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-text-secondary">
-                                            {item.location && (
-                                                <span className="flex items-center gap-1">
-                                                    <MapPin size={12} />
-                                                    {item.location}
-                                                </span>
-                                            )}
-                                            <span className="flex items-center gap-1">
-                                                <Calendar size={12} />
+                                    <div className="pb-10 min-w-0">
+                                        <div className={`rounded-2xl border border-border bg-white/[0.02] p-6 transition-all duration-300 group-hover:bg-white/[0.04] ${style.cardHover}`}>
+                                            {/* Type + date on mobile */}
+                                            <p className="md:hidden text-xs font-mono text-text-secondary mb-2">
                                                 {formatDateRange(item.start_date, item.end_date, item.is_current)}
-                                            </span>
-                                        </div>
-
-                                        {item.description && (
-                                            <p className="text-text-secondary text-sm mt-4 leading-relaxed">
-                                                {item.description}
-                                            </p>
-                                        )}
-
-                                        {item.tags && item.tags.length > 0 && (
-                                            <div className="flex flex-wrap gap-1.5 mt-4">
-                                                {item.tags.map((tag) => (
-                                                    <span
-                                                        key={tag}
-                                                        className="px-2 py-0.5 text-xs font-mono rounded-md bg-accent/10 text-accent/80 border border-accent/10"
-                                                    >
-                                                        {tag}
+                                                {item.is_current && (
+                                                    <span className={`ml-2 px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-full border ${style.badge}`}>
+                                                        Current
                                                     </span>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </SpotlightCard>
-                                </motion.div>
-                            ))}
-                        </motion.div>
-                    </AnimatePresence>
+                                                )}
+                                            </p>
 
-                    {filtered.length === 0 && (
-                        <p className="text-center text-text-secondary py-12">
-                            No entries to display.
-                        </p>
-                    )}
-                </div>
+                                            <div className="flex items-start justify-between gap-3">
+                                                <h3 className="text-lg font-body font-medium text-text-primary">
+                                                    {item.title}
+                                                </h3>
+                                                <span className={`hidden sm:inline-block shrink-0 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider rounded-full border ${style.badge}`}>
+                                                    {style.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm">
+                                                {item.organization && (
+                                                    <span className={style.org}>{item.organization}</span>
+                                                )}
+                                                {item.location && (
+                                                    <span className="flex items-center gap-1 text-text-secondary text-xs">
+                                                        <MapPin size={12} />
+                                                        {item.location}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {item.description && (
+                                                <p className="text-text-secondary text-sm mt-3 leading-relaxed">
+                                                    {item.description}
+                                                </p>
+                                            )}
+
+                                            {item.tags && item.tags.length > 0 && (
+                                                <div className="flex flex-wrap gap-1.5 mt-4">
+                                                    {item.tags.map((tag) => (
+                                                        <span
+                                                            key={tag}
+                                                            className={`px-2.5 py-1 text-[11px] font-mono rounded-full border ${style.tag}`}
+                                                        >
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </motion.article>
+                            );
+                        })}
+
+                        {filtered.length === 0 && (
+                            <p className="text-center text-text-secondary py-12">
+                                No entries to display.
+                            </p>
+                        )}
+                    </motion.div>
+                </AnimatePresence>
             </div>
         </section>
     );
