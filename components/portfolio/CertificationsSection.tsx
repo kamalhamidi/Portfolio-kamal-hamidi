@@ -38,9 +38,9 @@ export default function CertificationsSection({ certifications }: Certifications
                                 {/* Corner ribbon */}
                                 <div className="corner-ribbon" />
 
-                                {/* Front content (always visible) */}
-                                <div>
-                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-[#7b61ff]/10 border border-accent/20 flex items-center justify-center mb-4 group-hover:shadow-[0_0_20px_rgba(0,212,255,0.25)] transition-shadow duration-300">
+                                {/* Front content (fades out on hover) */}
+                                <div className="transition-opacity duration-300 group-hover:opacity-0">
+                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent/20 to-[#7b61ff]/10 border border-accent/20 flex items-center justify-center mb-4">
                                         <Award size={24} className="text-accent" />
                                     </div>
 
@@ -53,13 +53,16 @@ export default function CertificationsSection({ certifications }: Certifications
                                     )}
                                 </div>
 
-                                <div className="flex items-center gap-2 text-xs text-text-secondary mt-4">
+                                <div className="flex items-center gap-2 text-xs text-text-secondary mt-4 transition-opacity duration-300 group-hover:opacity-0">
                                     <Calendar size={12} />
                                     {formatDate(cert.issue_date)}
                                 </div>
 
                                 {/* Hover overlay with credential details */}
-                                <div className="absolute inset-0 bg-bg-elevated/95 backdrop-blur-sm p-6 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl border border-accent/20 z-10">
+                                <div
+                                    className="absolute inset-0 p-6 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl border border-accent/20 z-10 pointer-events-none group-hover:pointer-events-auto"
+                                    style={{ backgroundColor: 'var(--bg-elevated)' }}
+                                >
                                     <div>
                                         <div className="flex items-center gap-2 mb-4">
                                             <ShieldCheck size={16} className="text-accent" />
