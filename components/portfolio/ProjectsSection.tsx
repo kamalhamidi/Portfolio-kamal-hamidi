@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useCallback, useRef, useState, useMemo } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Star, ArrowUpRight, X } from 'lucide-react';
 import type { Project, ProjectCategory } from '@/types';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import SectionHeading from './SectionHeading';
 import SpotlightCard from './SpotlightCard';
 
@@ -21,22 +22,9 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
     const [showAll, setShowAll] = useState(false);
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-    useEffect(() => {
-        if (!selectedProject) return;
-
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-
-        const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setSelectedProject(null);
-        };
-        window.addEventListener('keydown', closeOnEscape);
-
-        return () => {
-            document.body.style.overflow = previousOverflow;
-            window.removeEventListener('keydown', closeOnEscape);
-        };
-    }, [selectedProject]);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const closeProject = useCallback(() => setSelectedProject(null), []);
+    useDialogFocus(!!selectedProject, dialogRef, closeProject);
 
     // Only show tabs for categories that actually have visible projects
     const visibleCategories = useMemo(
@@ -78,7 +66,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                 {/* Category Tabs */}
                 {visibleCategories.length > 0 && (
                     <motion.div
-                        className="inline-flex flex-wrap gap-1 mb-12 p-1.5 rounded-full glass"
+                        className="flex flex-wrap gap-2 mb-8"
                         initial={{ opacity: 0, y: 20 }}
                         animate={inView ? { opacity: 1, y: 0 } : {}}
                         transition={{ delay: 0.15 }}
@@ -86,8 +74,9 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                         {[{ id: 'all', name: 'All' }, ...visibleCategories].map((cat) => (
                             <button
                                 key={cat.id}
+                                aria-pressed={activeCategory === cat.id}
                                 onClick={() => selectCategory(cat.id)}
-                                className="relative px-5 py-2 text-sm rounded-full transition-colors"
+                                className="relative min-h-11 px-4 py-2 text-sm rounded-full border border-border transition-colors"
                             >
                                 {activeCategory === cat.id && (
                                     <motion.div
@@ -119,7 +108,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                             className="overflow-hidden cursor-pointer"
                             onClick={() => setSelectedProject(featured)}
                             onKeyDown={(event) => {
-                                if (event.key === 'Enter' || event.key === ' ') {
+                                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
                                     event.preventDefault();
                                     setSelectedProject(featured);
                                 }
@@ -133,6 +122,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                 <div className="relative h-64 lg:h-auto overflow-hidden bg-bg-elevated group">
                                     {featured.image_url ? (
                                         <img
+                                            loading="lazy"
                                             src={featured.image_url}
                                             alt={featured.name}
                                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -148,8 +138,8 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                 </div>
 
                                 {/* Content */}
-                                <div className="p-8 lg:p-12 flex flex-col justify-center">
-                                    <div className="flex items-center gap-3 mb-4">
+                                <div className="p-5 sm:p-8 lg:p-12 flex flex-col justify-center">
+                                    <div className="flex flex-wrap items-center gap-3 mb-4">
                                         <span className="flex items-center gap-2">
                                             <Star size={14} className="text-accent fill-accent" />
                                             <span className="text-xs font-mono text-accent uppercase tracking-wider">
@@ -168,7 +158,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                     </h3>
 
                                     <p className="text-text-secondary font-body leading-relaxed mb-6">
-                                        {featured.long_description || featured.description}
+                                        {featured.description || featured.long_description}
                                     </p>
 
                                     {featured.tags && featured.tags.length > 0 && (
@@ -184,7 +174,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                         </div>
                                     )}
 
-                                    <div className="flex gap-3">
+                                    <div className="flex flex-wrap gap-3">
                                         {featured.github_url && (
                                             <a
                                                 href={featured.github_url}
@@ -238,7 +228,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                     className="group h-full min-h-[420px] flex flex-col cursor-pointer"
                                     onClick={() => setSelectedProject(project)}
                                     onKeyDown={(event) => {
-                                        if (event.key === 'Enter' || event.key === ' ') {
+                                        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
                                             event.preventDefault();
                                             setSelectedProject(project);
                                         }
@@ -251,6 +241,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                     <div className="relative h-48 shrink-0 overflow-hidden bg-bg-elevated">
                                         {project.image_url ? (
                                             <img
+                                                loading="lazy"
                                                 src={project.image_url}
                                                 alt={project.name}
                                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -271,7 +262,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                         )}
 
                                         {/* Hover overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/90 via-bg-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 z-10">
+                                        <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/90 via-bg-primary/40 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 z-10">
                                             <div className="flex gap-2">
                                                 {project.github_url && (
                                                     <a
@@ -304,7 +295,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                     {/* Content */}
                                     <div className="p-5 flex-1 flex flex-col overflow-hidden">
                                         <div className="flex items-start justify-between gap-2 mb-2">
-                                            <h4 className="text-lg font-body font-medium text-text-primary line-clamp-1">
+                                            <h4 className="text-lg font-body font-medium text-text-primary line-clamp-2">
                                                 {project.name}
                                             </h4>
                                             <ArrowUpRight
@@ -374,6 +365,7 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                     />
 
                     <motion.div
+                        ref={dialogRef}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="project-dialog-title"
@@ -388,7 +380,6 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                             onClick={() => setSelectedProject(null)}
                             className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-bg-primary/75 text-text-secondary backdrop-blur-md transition-colors hover:border-accent/40 hover:text-accent"
                             aria-label="Close project details"
-                            autoFocus
                         >
                             <X size={18} />
                         </button>

@@ -26,7 +26,7 @@ export default function Footer({ profile }: FooterProps) {
     }, []);
 
     const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
 
     const socials = [
@@ -47,8 +47,8 @@ export default function Footer({ profile }: FooterProps) {
                         <p className="font-display text-lg tracking-[0.2em] text-text-primary">
                             {profile?.full_name?.toUpperCase() || 'PORTFOLIO'}
                         </p>
-                        <p className="text-xs text-text-secondary/60 font-body mt-1">
-                            Built with Next.js & Supabase
+                        <p className="text-xs text-text-secondary font-body mt-1">
+                            Ideas into meaningful work.
                         </p>
                     </div>
 
@@ -58,7 +58,7 @@ export default function Footer({ profile }: FooterProps) {
                             <a
                                 key={link.href}
                                 href={link.href}
-                                className="text-sm text-text-secondary hover:text-accent transition-colors link-underline"
+                                className="inline-flex min-h-11 items-center text-sm text-text-secondary hover:text-accent transition-colors link-underline"
                             >
                                 {link.label}
                             </a>
@@ -75,7 +75,7 @@ export default function Footer({ profile }: FooterProps) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={social.label}
-                                    className="p-2.5 rounded-full glass text-text-secondary hover:text-accent hover:border-accent/40 hover:-translate-y-0.5 transition-all duration-300"
+                                    className="social-icon"
                                 >
                                     <social.icon size={16} />
                                 </a>
@@ -86,19 +86,19 @@ export default function Footer({ profile }: FooterProps) {
 
                 {/* Bottom bar */}
                 <div className="mt-10 pt-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <p className="text-xs text-text-secondary/60 font-body">
+                    <p className="text-xs text-text-secondary font-body">
                         © {new Date().getFullYear()} {profile?.full_name || 'Portfolio'}. All rights reserved.
                     </p>
                     <div className="flex items-center gap-4">
                         <a
                             href="/privacy-policy"
-                            className="text-xs text-text-secondary/70 hover:text-text-primary transition-colors"
+                            className="inline-flex min-h-11 items-center text-xs text-text-secondary hover:text-text-primary transition-colors"
                         >
                             Privacy Policy
                         </a>
                         <a
                             href="/admin/login"
-                            className="text-xs text-text-secondary/70 hover:text-text-primary transition-colors"
+                            className="inline-flex min-h-11 items-center text-xs text-text-secondary hover:text-text-primary transition-colors"
                         >
                             Admin
                         </a>
@@ -114,7 +114,7 @@ export default function Footer({ profile }: FooterProps) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
                         onClick={scrollToTop}
-                        className="fixed bottom-8 right-8 z-50 p-3 rounded-full bg-gradient-to-br from-accent to-[#00a8d4] text-bg-primary shadow-[0_4px_24px_rgba(0,212,255,0.4)] hover:-translate-y-1 transition-transform"
+                        className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-30 p-3 min-h-11 min-w-11 rounded-full bg-accent text-bg-primary shadow-[0_4px_24px_rgba(0,212,255,0.4)] hover:-translate-y-1 transition-transform"
                         aria-label="Back to top"
                     >
                         <ArrowUp size={18} />

@@ -76,6 +76,7 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                         {filters.map((f) => (
                             <button
                                 key={f.value}
+                                aria-pressed={filter === f.value}
                                 onClick={() => setFilter(f.value)}
                                 className="relative px-5 py-2 text-sm rounded-full transition-colors"
                             >
@@ -131,7 +132,7 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
                                     initial={{ opacity: 0, y: 24 }}
                                     animate={inView ? { opacity: 1, y: 0 } : {}}
                                     transition={{ delay: 0.25 + index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                                    className="group relative grid grid-cols-[auto_1fr] md:grid-cols-[170px_auto_1fr] gap-x-5 md:gap-x-8"
+                                    className="group relative grid grid-cols-[auto_1fr] md:grid-cols-[170px_auto_1fr] gap-x-3 md:gap-x-8"
                                 >
                                     {/* Date — left column on desktop */}
                                     <div className="hidden md:block pt-6 text-right">
@@ -167,7 +168,7 @@ export default function ExperienceSection({ experience }: ExperienceSectionProps
 
                                     {/* Card */}
                                     <div className="pb-10 min-w-0">
-                                        <div className={`rounded-2xl border border-border bg-white/[0.02] p-6 transition-all duration-300 group-hover:bg-white/[0.04] ${style.cardHover}`}>
+                                        <div className={`rounded-2xl border border-border bg-white/[0.02] p-4 sm:p-6 transition-all duration-300 group-hover:bg-white/[0.04] ${style.cardHover}`}>
                                             {/* Type + date on mobile */}
                                             <p className="md:hidden text-xs font-mono text-text-secondary mb-2">
                                                 {formatDateRange(item.start_date, item.end_date, item.is_current)}

@@ -1,6 +1,8 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useId } from 'react';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import { X } from 'lucide-react';
 
 interface FormModalProps {
@@ -11,6 +13,9 @@ interface FormModalProps {
 }
 
 export default function FormModal({ open, onClose, title, children }: FormModalProps) {
+    const panel = useRef<HTMLDivElement>(null);
+    const titleId = useId();
+    useDialogFocus(open, panel, onClose);
     return (
         <AnimatePresence>
             {open && (
@@ -26,6 +31,10 @@ export default function FormModal({ open, onClose, title, children }: FormModalP
 
                     {/* Slide-over panel */}
                     <motion.div
+                        ref={panel}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={titleId}
                         initial={{ x: '100%' }}
                         animate={{ x: 0 }}
                         exit={{ x: '100%' }}
@@ -34,12 +43,12 @@ export default function FormModal({ open, onClose, title, children }: FormModalP
                     >
                         {/* Header */}
                         <div className="sticky top-0 bg-bg-secondary/95 backdrop-blur-sm border-b border-border px-6 py-4 flex items-center justify-between z-10">
-                            <h2 className="text-lg font-body font-medium text-text-primary">
+                            <h2 id={titleId} className="text-lg font-body font-medium text-text-primary">
                                 {title}
                             </h2>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 rounded-md hover:bg-bg-elevated text-text-secondary transition-colors"
+                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md hover:bg-bg-elevated text-text-secondary transition-colors"
                                 aria-label="Close"
                             >
                                 <X size={18} />

@@ -22,13 +22,14 @@ export default function DataTable<T extends { id: string }>({
     onDelete,
 }: DataTableProps<T>) {
     return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border border-border" role="region" aria-label="Content table" tabIndex={0}>
+            <table className="admin-table w-full text-sm">
                 <thead>
                     <tr className="border-b border-border">
                         {columns.map((col) => (
                             <th
                                 key={col.key}
+                                scope="col"
                                 className="text-left py-3 px-4 text-xs font-mono text-text-secondary uppercase tracking-wider"
                             >
                                 {col.label}
@@ -60,7 +61,7 @@ export default function DataTable<T extends { id: string }>({
                                         {onEdit && (
                                             <button
                                                 onClick={() => onEdit(item)}
-                                                className="p-1.5 rounded-md hover:bg-accent/10 text-text-secondary hover:text-accent transition-colors"
+                                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md hover:bg-accent/10 text-text-secondary hover:text-accent transition-colors"
                                                 aria-label="Edit"
                                             >
                                                 <Pencil size={14} />
@@ -69,7 +70,7 @@ export default function DataTable<T extends { id: string }>({
                                         {onDelete && (
                                             <button
                                                 onClick={() => onDelete(item)}
-                                                className="p-1.5 rounded-md hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-colors"
+                                                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-colors"
                                                 aria-label="Delete"
                                             >
                                                 <Trash2 size={14} />

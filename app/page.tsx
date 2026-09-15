@@ -29,7 +29,8 @@ export default async function HomePage() {
     ]);
 
     return (
-        <main>
+        <main id="main-content" className="portfolio-shell" tabIndex={-1}>
+            <a href="#about" className="skip-link">Skip to content</a>
             <Navbar profile={profile} />
             <HeroSection profile={profile} />
             <AboutSection profile={profile} skills={skills} />

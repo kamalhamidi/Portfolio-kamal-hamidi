@@ -20,8 +20,8 @@ export default function SectionHeading({
     const centered = align === 'center';
 
     return (
-        <div className={`relative mb-16 ${centered ? 'text-center' : ''}`}>
-            {ghost && <span className="ghost-word" aria-hidden="true">{ghost}</span>}
+        <div className={`section-heading relative mb-10 sm:mb-14 ${centered ? 'text-center' : ''}`}>
+
 
             <motion.p
                 className={`section-label relative z-10 ${centered ? 'justify-center' : ''}`}

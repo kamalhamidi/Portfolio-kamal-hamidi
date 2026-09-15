@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
     return (
-        <main className="relative min-h-screen bg-bg-primary text-text-primary">
+        <main className="relative overflow-hidden min-h-screen bg-bg-primary text-text-primary">
             <div className="gradient-blob gradient-blob-1" />
             <div className="gradient-blob gradient-blob-2" />
 
@@ -15,6 +15,7 @@ export default function PrivacyPolicyPage() {
                 <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
                     <div className="space-y-8">
                         <header className="space-y-5">
+                            <a href="/" className="btn-ghost">← Back to portfolio</a>
                             <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-accent">
                                 Privacy Policy
                             </div>

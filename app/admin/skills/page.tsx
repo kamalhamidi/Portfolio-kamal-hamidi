@@ -88,20 +88,22 @@ export default function SkillsPage() {
     const renderList = (items: Skill[], category: 'skill' | 'tech') => (
         <div className="space-y-2">
             {items.map((skill) => (
-                <div key={skill.id} className="flex items-center justify-between p-3 rounded-lg bg-bg-elevated/50 border border-border/50">
+                <div key={skill.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-bg-elevated/50 border border-border/50">
                     {editingId === skill.id ? (
-                        <div className="flex items-center gap-2 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                             <input
                                 type="text"
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                className="admin-input flex-1"
+                                aria-label="Skill name"
+                                className="admin-input basis-full sm:basis-40 flex-1"
                                 autoFocus
                             />
                             <select
                                 value={form.level}
                                 onChange={(e) => setForm({ ...form, level: e.target.value as Skill['level'] })}
-                                className="admin-input w-32"
+                                aria-label="Proficiency level"
+                                className="admin-input !w-auto flex-1"
                             >
                                 <option>Beginner</option>
                                 <option>Intermediate</option>
@@ -111,7 +113,7 @@ export default function SkillsPage() {
                             <button onClick={() => handleSave(category)} disabled={saving} className="admin-btn admin-btn-primary text-xs px-3 py-1.5">
                                 {saving ? <Loader2 size={12} className="animate-spin" /> : 'Save'}
                             </button>
-                            <button onClick={cancelEdit} className="admin-btn admin-btn-secondary text-xs px-3 py-1.5">
+                            <button onClick={cancelEdit} aria-label="Cancel editing" className="admin-btn admin-btn-secondary text-xs px-3 py-1.5">
                                 <X size={12} />
                             </button>
                         </div>
@@ -122,10 +124,10 @@ export default function SkillsPage() {
                                 <span className={`px-2 py-0.5 text-[10px] rounded border ${levelColors[skill.level]}`}>
                                     {skill.level}
                                 </span>
-                                <button onClick={() => startEdit(skill)} className="p-1 rounded hover:bg-accent/10 text-text-secondary hover:text-accent transition-colors">
+                                <button onClick={() => startEdit(skill)} aria-label={`Edit ${skill.name}`} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-accent/10 text-text-secondary hover:text-accent transition-colors">
                                     <Pencil size={12} />
                                 </button>
-                                <button onClick={() => handleDelete(skill)} className="p-1 rounded hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-colors">
+                                <button onClick={() => handleDelete(skill)} aria-label={`Delete ${skill.name}`} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-colors">
                                     <Trash2 size={12} />
                                 </button>
                             </div>
@@ -138,19 +140,21 @@ export default function SkillsPage() {
             {addingTo === category && (
                 <div className="p-4 rounded-lg border border-accent/20 bg-accent/5 space-y-3">
                     <div>
-                        <label className="block text-xs text-text-secondary mb-1">Name</label>
+                        <label htmlFor={`new-${category}-name`} className="block text-xs text-text-secondary mb-1">Name</label>
                         <input
                             type="text"
                             value={form.name}
                             onChange={(e) => setForm({ ...form, name: e.target.value })}
                             className="admin-input"
+                            id={`new-${category}-name`}
                             placeholder="Enter skill name..."
                             autoFocus
                         />
                     </div>
                     <div>
-                        <label className="block text-xs text-text-secondary mb-1">Level</label>
+                        <label htmlFor={`new-${category}-level`} className="block text-xs text-text-secondary mb-1">Level</label>
                         <select
+                            id={`new-${category}-level`}
                             value={form.level}
                             onChange={(e) => setForm({ ...form, level: e.target.value as Skill['level'] })}
                             className="admin-input"
@@ -165,7 +169,7 @@ export default function SkillsPage() {
                         <button onClick={() => handleSave(category)} disabled={saving} className="admin-btn admin-btn-primary text-sm flex-1">
                             {saving ? <Loader2 size={14} className="animate-spin" /> : 'Add'}
                         </button>
-                        <button onClick={cancelEdit} className="admin-btn admin-btn-secondary text-sm">
+                        <button onClick={cancelEdit} aria-label="Cancel editing" className="admin-btn admin-btn-secondary text-sm">
                             Cancel
                         </button>
                     </div>

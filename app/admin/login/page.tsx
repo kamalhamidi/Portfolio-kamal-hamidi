@@ -35,16 +35,16 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-bg-primary px-4">
+        <div className="relative overflow-hidden min-h-[100dvh] flex items-center justify-center bg-bg-primary px-4 py-12">
             <div className="gradient-blob gradient-blob-1 opacity-[0.08]" />
             <div className="gradient-blob gradient-blob-2 opacity-[0.08]" />
 
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-md"
+                className="relative z-10 w-full max-w-md"
             >
-                <div className="glass-card p-8">
+                <div className="glass-card p-6 sm:p-8 !transform-none">
                     {/* Header */}
                     <div className="text-center mb-8">
                         <h1 className="text-2xl font-display font-light tracking-wider text-text-primary mb-2">
@@ -55,7 +55,7 @@ export default function LoginPage() {
 
                     {/* Error */}
                     {error && (
-                        <div className="flex items-center gap-2 p-3 mb-6 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                        <div role="alert" className="flex items-center gap-2 p-3 mb-6 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                             <AlertCircle size={16} />
                             {error}
                         </div>
@@ -117,6 +117,7 @@ export default function LoginPage() {
                         </button>
                     </form>
                 </div>
+                <a href="/" className="flex min-h-11 items-center justify-center mt-5 text-sm text-text-secondary hover:text-accent">← Back to portfolio</a>
             </motion.div>
         </div>
     );

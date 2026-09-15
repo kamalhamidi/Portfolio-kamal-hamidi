@@ -194,7 +194,7 @@ export default function ExperiencePage() {
                         <label className="block text-xs text-text-secondary mb-1">Title *</label>
                         <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="admin-input" />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs text-text-secondary mb-1">Organization</label>
                             <input type="text" value={form.organization} onChange={(e) => setForm({ ...form, organization: e.target.value })} className="admin-input" />
@@ -204,7 +204,7 @@ export default function ExperiencePage() {
                             <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="admin-input" />
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs text-text-secondary mb-1">Start Date</label>
                             <input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="admin-input" />

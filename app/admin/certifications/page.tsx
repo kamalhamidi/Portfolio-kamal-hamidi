@@ -156,7 +156,7 @@ export default function CertificationsPage() {
                         <label className="block text-xs text-text-secondary mb-1">Issuer</label>
                         <input type="text" value={form.issuer} onChange={(e) => setForm({ ...form, issuer: e.target.value })} className="admin-input" />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs text-text-secondary mb-1">Issue Date</label>
                             <input type="date" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} className="admin-input" />

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Github, Linkedin, MessageCircle, Mail, Copy, Check, Send, Loader2 } from 'lucide-react';
+import { Github, Linkedin, MessageCircle, Mail, Copy, Check, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Profile } from '@/types';
 
@@ -14,7 +14,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const inView = useInView(sectionRef, { once: true, margin: '-100px' });
     const [copied, setCopied] = useState(false);
-    const [sending, setSending] = useState(false);
+    const [draftOpened, setDraftOpened] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -24,20 +24,22 @@ export default function ContactSection({ profile }: ContactSectionProps) {
 
     const handleCopy = async () => {
         if (!profile?.email) return;
-        await navigator.clipboard.writeText(profile.email);
-        setCopied(true);
-        toast.success('Email copied to clipboard!');
-        setTimeout(() => setCopied(false), 2000);
+        try {
+            await navigator.clipboard.writeText(profile.email);
+            setCopied(true);
+            toast.success('Email copied to clipboard');
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('Could not copy. You can select the email address or use the Email link.');
+        }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setSending(true);
-        // Simulate send — replace with real Server Action or API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        toast.success('Message sent! I\'ll get back to you soon.');
-        setFormData({ name: '', email: '', subject: '', message: '' });
-        setSending(false);
+        if (!profile?.email) return;
+        const body = `${formData.message}\n\nFrom: ${formData.name}\nReply to: ${formData.email}`;
+        window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
+        setDraftOpened(true);
     };
 
     const socialLinks = [
@@ -88,13 +90,13 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     >
                         <button
                             onClick={handleCopy}
-                            className="inline-flex items-center gap-3 text-lg md:text-2xl font-body text-text-secondary hover:text-accent transition-colors group link-underline"
+                            className="inline-flex max-w-full break-all items-center gap-3 text-base md:text-2xl font-body text-text-secondary hover:text-accent transition-colors group link-underline"
                         >
                             {profile.email}
                             {copied ? (
                                 <Check size={18} className="text-green-400" />
                             ) : (
-                                <Copy size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <Copy size={18} className="shrink-0 opacity-70 group-hover:opacity-100 transition-opacity" />
                             )}
                         </button>
                     </motion.div>
@@ -128,7 +130,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     initial={{ opacity: 0, y: 30 }}
                     animate={inView ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.5 }}
-                    className="glass-card p-8 md:p-10 text-left space-y-5 !transform-none"
+                    className="glass-card p-5 sm:p-8 md:p-10 text-left space-y-5 !transform-none"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
@@ -136,6 +138,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                                 Name
                             </label>
                             <input
+                                autoComplete="name"
                                 id="contact-name"
                                 type="text"
                                 required
@@ -150,6 +153,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                                 Email
                             </label>
                             <input
+                                autoComplete="email"
                                 id="contact-email"
                                 type="email"
                                 required
@@ -191,19 +195,13 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                         />
                     </div>
 
-                    <button type="submit" disabled={sending} className="btn-primary disabled:opacity-50">
-                        {sending ? (
-                            <>
-                                <Loader2 size={16} className="animate-spin" />
-                                Sending...
-                            </>
-                        ) : (
-                            <>
-                                <Send size={16} />
-                                Send Message
-                            </>
-                        )}
+                    <p className="text-sm text-text-secondary" id="contact-help">This opens a draft in your email app. Review it there, then send.</p>
+                    <button type="submit" disabled={!profile?.email} aria-describedby="contact-help" className="btn-primary w-full sm:w-auto disabled:opacity-50">
+                        <Send size={16} /> Open email draft
                     </button>
+                    {draftOpened && <p role="status" className="text-sm text-accent">Your email draft is ready to open. If no app launched, use the email address above. Your message stays here so you can copy it.</p>}
+                    {!profile?.email && <p role="status" className="text-sm text-text-secondary">Email contact is currently unavailable. Please use one of the social links above.</p>}
+
                 </motion.form>
             </div>
         </section>

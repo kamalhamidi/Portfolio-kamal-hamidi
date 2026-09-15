@@ -168,7 +168,7 @@ export default function SettingsPage() {
                     {/* Preview */}
                     <div className="p-4 rounded-lg bg-bg-primary border border-border">
                         <p className="text-xs text-text-secondary mb-2">Preview</p>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-4">
                             <span className="text-2xl font-display" style={{ color: accentColor }}>
                                 Portfolio
                             </span>

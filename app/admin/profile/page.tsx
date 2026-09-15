@@ -126,7 +126,7 @@ export default function ProfilePage() {
                 {/* Photo Upload */}
                 <div className="admin-card">
                     <h3 className="text-sm font-body font-medium text-text-primary mb-4">Profile Photo</h3>
-                    <div className="flex items-center gap-6">
+                    <div className="flex flex-wrap items-center gap-6">
                         <div className="w-24 h-24 rounded-full bg-bg-elevated border-2 border-border overflow-hidden shrink-0">
                             {profile.photo_url ? (
                                 <img src={profile.photo_url} alt="Profile" className="w-full h-full object-cover" />
@@ -318,7 +318,7 @@ export default function ProfilePage() {
                 {/* CV Upload */}
                 <div className="admin-card">
                     <h3 className="text-sm font-body font-medium text-text-primary mb-4">CV / Resume</h3>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                         {profile.cv_url && (
                             <a
                                 href={profile.cv_url}
