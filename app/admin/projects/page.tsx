@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import TopBar from '@/components/admin/TopBar';
 import DataTable, { type Column } from '@/components/admin/DataTable';
+import ProjectOrderEditor from '@/components/admin/ProjectOrderEditor';
 import FormModal from '@/components/admin/FormModal';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -39,6 +40,7 @@ export default function ProjectsPage() {
     const supabase = createClient();
     const [projects, setProjects] = useState<Project[]>([]);
     const [categories, setCategories] = useState<ProjectCategory[]>([]);
+    const [ordering, setOrdering] = useState(false);
     const [loading, setLoading] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<Project | null>(null);
@@ -54,7 +56,7 @@ export default function ProjectsPage() {
 
     const fetchData = useCallback(async () => {
         const [projectsRes, categoriesRes] = await Promise.all([
-            supabase.from('projects').select('*').order('sort_order'),
+            supabase.from('projects').select('*').order('sort_order').order('id'),
             supabase.from('project_categories').select('*').order('sort_order'),
         ]);
         setProjects((projectsRes.data ?? []) as Project[]);
@@ -123,7 +125,7 @@ export default function ProjectsPage() {
 
     const openCreate = () => {
         setEditing(null);
-        setForm(emptyProject);
+        setForm({ ...emptyProject, sort_order: Math.max(-1, ...projects.map(project => project.sort_order)) + 1 });
         setModalOpen(true);
     };
 
@@ -293,7 +295,7 @@ export default function ProjectsPage() {
                 title="Projects"
                 breadcrumb="Admin / Projects"
                 action={
-                    <button onClick={openCreate} className="admin-btn admin-btn-primary">
+                    <button onClick={openCreate} disabled={ordering} className="admin-btn admin-btn-primary">
                         <Plus size={14} />
                         Add Project
                     </button>
@@ -401,7 +403,11 @@ export default function ProjectsPage() {
 
                         {/* Projects table */}
                         <div className="admin-card">
-                            <DataTable columns={columns} data={projects} onEdit={openEdit} onDelete={handleDelete} />
+                            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                <h2 className="text-base font-medium">{ordering ? 'Reorder projects' : 'Your projects'}</h2>
+                                {!ordering && <button type="button" disabled={projects.length < 2} onClick={() => setOrdering(true)} className="admin-btn admin-btn-secondary disabled:opacity-50">Reorder projects</button>}
+                            </div>
+                            {ordering ? <ProjectOrderEditor projects={projects} onClose={() => { setOrdering(false); void fetchData(); }} onSaved={async () => { await fetchData(); router.refresh(); }} /> : <DataTable columns={columns} data={projects} onEdit={openEdit} onDelete={handleDelete} />}
                         </div>
                     </>
                 )}

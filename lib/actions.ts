@@ -240,6 +240,46 @@ export async function updateProject(
     }
 }
 
+/** Only updates ordering fields; retries safely repair an interrupted save. */
+export async function reorderProjects(projectIds: string[]): Promise<ActionResult> {
+    let writesStarted = false;
+    try {
+        const ids = z.array(z.string().uuid()).min(1).max(1000).parse(projectIds);
+        if (new Set(ids).size !== ids.length) throw new Error('Duplicate project IDs are not allowed.');
+        const supabase = createClient();
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user) throw new Error('Please sign in again to save the project order.');
+
+        const { data: existing, error: readError } = await supabase.from('projects').select('id');
+        if (readError) throw new Error(readError.message);
+        const existingIds = new Set((existing ?? []).map(project => project.id));
+        if (existingIds.size !== ids.length || ids.some(id => !existingIds.has(id))) {
+            throw new Error('The project list has changed. Cancel and reload before reordering.');
+        }
+
+        writesStarted = true;
+        // Bounded batches avoid flooding the database for large portfolios.
+        for (let start = 0; start < ids.length; start += 10) {
+            const results = await Promise.all(ids.slice(start, start + 10).map((id, offset) =>
+                supabase.from('projects').update({ sort_order: start + offset }).eq('id', id).select('id').single()
+            ));
+            if (results.some(result => result.error || !result.data)) {
+                throw new Error('The order was not fully saved. Please save again to apply the complete order.');
+            }
+        }
+        return { success: true };
+    } catch (err) {
+        return { success: false, error: writesStarted
+            ? 'The order was not fully saved. Please save again to apply the complete order.'
+            : err instanceof Error ? err.message : 'Failed to save project order' };
+    } finally {
+        if (writesStarted) {
+            revalidatePath('/');
+            revalidatePath('/admin/projects');
+        }
+    }
+}
+
 export async function deleteProject(id: string): Promise<ActionResult> {
     try {
         const supabase = createClient();

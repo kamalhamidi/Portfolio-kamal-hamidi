@@ -22,8 +22,8 @@ export async function getProjects(options?: { homeOnly?: boolean }): Promise<Pro
     let query = supabase
         .from('projects')
         .select('*')
-        .order('featured', { ascending: false })
-        .order('sort_order', { ascending: true });
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true });
 
     if (options?.homeOnly) {
         query = query.eq('show_on_home', true);
