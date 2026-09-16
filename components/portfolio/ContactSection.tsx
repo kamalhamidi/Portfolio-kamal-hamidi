@@ -62,7 +62,7 @@ export default function ContactSection({ profile }: ContactSectionProps) {
                     initial={{ opacity: 0, x: -20 }}
                     animate={inView ? { opacity: 1, x: 0 } : {}}
                 >
-                    // 05 Contact
+                    // 07 Contact
                 </motion.p>
 
                 {/* Heading */}

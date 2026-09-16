@@ -1,225 +1,120 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Layers, Cpu, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import TopBar from '@/components/admin/TopBar';
+import FormModal from '@/components/admin/FormModal';
 import { createClient } from '@/lib/supabase/client';
 import { createSkill, updateSkill, deleteSkill } from '@/lib/actions';
-import { toast } from 'sonner';
-import { Loader2, Plus, Trash2, Pencil, Layers, Cpu, X } from 'lucide-react';
+import { DEFAULT_EXPERTISE, SKILL_CATEGORIES, TECH_CATEGORIES } from '@/lib/content/expertise';
 import type { Skill } from '@/types';
 
-const levelColors: Record<string, string> = {
-    Expert: 'bg-green-500/20 text-green-400 border-green-500/30',
-    Advanced: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    Intermediate: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-    Beginner: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
-};
+const initialForm = { name: '', category: 'skill' as Skill['category'], group_name: '', level: 'Advanced' as Skill['level'], sort_order: 0 };
 
 export default function SkillsPage() {
     const router = useRouter();
-    const supabase = createClient();
-    const [skills, setSkills] = useState<Skill[]>([]);
+    const [supabase] = useState(() => createClient());
+    const [items, setItems] = useState<Skill[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [migrationNeeded, setMigrationNeeded] = useState(false);
+    const [form, setForm] = useState(initialForm);
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [form, setForm] = useState({ name: '', level: 'Intermediate' as Skill['level'], sort_order: 0 });
+    const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [addingTo, setAddingTo] = useState<'skill' | 'tech' | null>(null);
 
     const fetchData = useCallback(async () => {
-        const { data } = await supabase.from('skills').select('*').order('category').order('sort_order');
-        setSkills((data ?? []) as Skill[]);
+        setError('');
+        const schema = await supabase.from('skills').select('group_name').limit(1);
+        if (schema.error) {
+            if (schema.error.code === '42703' || schema.error.code === 'PGRST204') {
+                setMigrationNeeded(true);
+                setItems(DEFAULT_EXPERTISE);
+            } else setError('Could not load categories. Please try again.');
+            setLoading(false);
+            return;
+        }
+        setMigrationNeeded(false);
+        const result = await supabase.from('skills').select('*').order('sort_order').order('name');
+        if (result.error) setError('Could not load skills and technologies. Please try again.');
+        else setItems((result.data ?? []) as Skill[]);
         setLoading(false);
     }, [supabase]);
+    useEffect(() => { void fetchData(); }, [fetchData]);
 
-    useEffect(() => { fetchData(); }, [fetchData]);
-
-    const skillItems = skills.filter((s) => s.category === 'skill');
-    const techItems = skills.filter((s) => s.category === 'tech');
-
-    const startAdd = (category: 'skill' | 'tech') => {
-        setEditingId(null);
-        setForm({ name: '', level: 'Intermediate', sort_order: 0 });
-        setAddingTo(category);
+    const edit = (kind: Skill['category'], item?: Skill) => {
+        setEditingId(item?.id || null);
+        setForm({ name: item?.name || '', category: kind, group_name: item?.group_name || '', level: kind === 'tech' ? null : item?.level || 'Advanced', sort_order: item?.sort_order ?? Math.max(-1, ...items.map(row => row.sort_order)) + 1 });
+        setOpen(true);
     };
-
-    const startEdit = (skill: Skill) => {
-        setAddingTo(null);
-        setEditingId(skill.id);
-        setForm({ name: skill.name, level: skill.level, sort_order: skill.sort_order });
-    };
-
-    const cancelEdit = () => {
-        setEditingId(null);
-        setAddingTo(null);
-    };
-
-    const handleSave = async (category: 'skill' | 'tech') => {
-        if (!form.name.trim()) return;
+    const save = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (saving) return;
         setSaving(true);
-
-        const result = editingId
-            ? await updateSkill(editingId, { ...form, category })
-            : await createSkill({ ...form, category });
-
-        if (result.success) {
-            toast.success(editingId ? 'Updated!' : 'Added!');
-            cancelEdit();
-            fetchData();
+        try {
+            const value = { ...form, name: form.name.trim(), group_name: form.group_name.trim() };
+            const result = editingId ? await updateSkill(editingId, value) : await createSkill(value);
+            if (!result.success) { toast.error(result.error || 'Could not save'); return; }
+            toast.success('Saved');
+            setOpen(false);
+            await fetchData();
             router.refresh();
-        } else {
-            toast.error(result.error || 'Failed');
-        }
-        setSaving(false);
+        } catch { toast.error('Could not save. Please try again.'); }
+        finally { setSaving(false); }
     };
-
-    const handleDelete = async (skill: Skill) => {
-        if (!confirm(`Delete "${skill.name}"?`)) return;
-        const result = await deleteSkill(skill.id);
-        if (result.success) {
+    const remove = async (item: Skill) => {
+        if (!confirm(`Delete "${item.name}"?`)) return;
+        setSaving(true);
+        try {
+            const result = await deleteSkill(item.id);
+            if (!result.success) { toast.error(result.error || 'Could not delete'); return; }
+            await fetchData();
+            router.refresh();
             toast.success('Deleted');
-            setSkills(skills.filter((s) => s.id !== skill.id));
-            router.refresh();
-        } else {
-            toast.error(result.error || 'Failed');
-        }
+        } catch { toast.error('Could not delete. Please try again.'); }
+        finally { setSaving(false); }
     };
 
-    const renderList = (items: Skill[], category: 'skill' | 'tech') => (
-        <div className="space-y-2">
-            {items.map((skill) => (
-                <div key={skill.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-bg-elevated/50 border border-border/50">
-                    {editingId === skill.id ? (
-                        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-                            <input
-                                type="text"
-                                value={form.name}
-                                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                aria-label="Skill name"
-                                className="admin-input basis-full sm:basis-40 flex-1"
-                                autoFocus
-                            />
-                            <select
-                                value={form.level}
-                                onChange={(e) => setForm({ ...form, level: e.target.value as Skill['level'] })}
-                                aria-label="Proficiency level"
-                                className="admin-input !w-auto flex-1"
-                            >
-                                <option>Beginner</option>
-                                <option>Intermediate</option>
-                                <option>Advanced</option>
-                                <option>Expert</option>
-                            </select>
-                            <button onClick={() => handleSave(category)} disabled={saving} className="admin-btn admin-btn-primary text-xs px-3 py-1.5">
-                                {saving ? <Loader2 size={12} className="animate-spin" /> : 'Save'}
-                            </button>
-                            <button onClick={cancelEdit} aria-label="Cancel editing" className="admin-btn admin-btn-secondary text-xs px-3 py-1.5">
-                                <X size={12} />
-                            </button>
+    return <>
+        <TopBar title="Skills & Tech Stack" breadcrumb="Admin / Expertise" />
+        <div className="p-6 space-y-6">
+            {migrationNeeded && <div role="status" className="admin-card text-sm text-text-secondary">The new content is previewed below and on the portfolio. To enable category editing, run <code>migration-skills-categories.sql</code> in your Supabase SQL editor, then <button className="underline text-accent" onClick={() => void fetchData()}>reload categories</button>. Existing unrelated entries are preserved.</div>}
+            {error && <div role="alert" className="admin-card">{error} <button className="admin-btn admin-btn-secondary" onClick={() => void fetchData()}>Retry</button></div>}
+            {loading ? <div role="status" className="flex gap-3 items-center py-12"><Loader2 className="animate-spin" size={22} />Loading expertise…</div> : !error && <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                {(['skill', 'tech'] as const).map(kind => {
+                    const sectionItems = items.filter(item => item.category === kind);
+                    const presets = kind === 'skill' ? SKILL_CATEGORIES : TECH_CATEGORIES;
+                    const groups = Array.from(new Set([...presets, ...sectionItems.map(item => item.group_name?.trim() || 'Uncategorized')])).filter(group => sectionItems.some(item => (item.group_name?.trim() || 'Uncategorized') === group));
+                    const Icon = kind === 'skill' ? Layers : Cpu;
+                    return <section key={kind} className="admin-card">
+                        <div className="flex flex-wrap items-center gap-3 mb-3"><Icon size={22} className="text-accent" /><h2 className="text-xl font-medium">{kind === 'skill' ? 'Skills' : 'Tech Stack'}</h2><span className="ml-auto text-xs text-text-secondary">{sectionItems.length} entries</span></div>
+                        <p className="text-sm text-text-secondary mb-5">{kind === 'skill' ? 'Professional capabilities, grouped by category with clear proficiency levels.' : 'Technologies and tools, grouped by category without proficiency ratings.'}</p>
+                        <div className="space-y-3">
+                            {groups.map(group => <details key={group} open className="rounded-xl border border-border p-3">
+                                <summary className="cursor-pointer min-h-11 font-medium text-sm">{group}</summary>
+                                {group === 'Uncategorized' && <p className="text-xs text-text-secondary mb-3">Assign a category to include these legacy entries in the portfolio.</p>}
+                                <ul className="divide-y divide-border">{sectionItems.filter(item => (item.group_name?.trim() || 'Uncategorized') === group).map(item => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2">
+                                    <div className="min-w-0 flex-1 basis-36"><p className="text-sm break-words">{item.name}</p>{kind === 'skill' && <span className="text-xs text-accent">{item.level}</span>}</div>
+                                    <button disabled={saving || migrationNeeded} onClick={() => edit(kind, item)} className="social-icon disabled:opacity-30" aria-label={`Edit ${item.name}`}><Pencil size={16} /></button>
+                                    <button disabled={saving || migrationNeeded} onClick={() => void remove(item)} className="social-icon disabled:opacity-30" aria-label={`Delete ${item.name}`}><Trash2 size={16} /></button>
+                                </li>)}</ul>
+                            </details>)}
+                            {!sectionItems.length && <p className="text-sm text-text-secondary py-4">No entries yet.</p>}
                         </div>
-                    ) : (
-                        <>
-                            <span className="text-sm text-text-primary">{skill.name}</span>
-                            <div className="flex items-center gap-2">
-                                <span className={`px-2 py-0.5 text-[10px] rounded border ${levelColors[skill.level]}`}>
-                                    {skill.level}
-                                </span>
-                                <button onClick={() => startEdit(skill)} aria-label={`Edit ${skill.name}`} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-accent/10 text-text-secondary hover:text-accent transition-colors">
-                                    <Pencil size={12} />
-                                </button>
-                                <button onClick={() => handleDelete(skill)} aria-label={`Delete ${skill.name}`} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-red-500/10 text-text-secondary hover:text-red-400 transition-colors">
-                                    <Trash2 size={12} />
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </div>
-            ))}
-
-            {/* Add form */}
-            {addingTo === category && (
-                <div className="p-4 rounded-lg border border-accent/20 bg-accent/5 space-y-3">
-                    <div>
-                        <label htmlFor={`new-${category}-name`} className="block text-xs text-text-secondary mb-1">Name</label>
-                        <input
-                            type="text"
-                            value={form.name}
-                            onChange={(e) => setForm({ ...form, name: e.target.value })}
-                            className="admin-input"
-                            id={`new-${category}-name`}
-                            placeholder="Enter skill name..."
-                            autoFocus
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor={`new-${category}-level`} className="block text-xs text-text-secondary mb-1">Level</label>
-                        <select
-                            id={`new-${category}-level`}
-                            value={form.level}
-                            onChange={(e) => setForm({ ...form, level: e.target.value as Skill['level'] })}
-                            className="admin-input"
-                        >
-                            <option>Beginner</option>
-                            <option>Intermediate</option>
-                            <option>Advanced</option>
-                            <option>Expert</option>
-                        </select>
-                    </div>
-                    <div className="flex gap-2 pt-1">
-                        <button onClick={() => handleSave(category)} disabled={saving} className="admin-btn admin-btn-primary text-sm flex-1">
-                            {saving ? <Loader2 size={14} className="animate-spin" /> : 'Add'}
-                        </button>
-                        <button onClick={cancelEdit} aria-label="Cancel editing" className="admin-btn admin-btn-secondary text-sm">
-                            Cancel
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {addingTo !== category && (
-                <button onClick={() => startAdd(category)} className="flex items-center gap-2 w-full p-3 rounded-lg border border-dashed border-border text-sm text-text-secondary hover:text-accent hover:border-accent/30 transition-colors">
-                    <Plus size={14} />
-                    Add {category === 'skill' ? 'Skill' : 'Technology'}
-                </button>
-            )}
+                        <button disabled={saving || migrationNeeded} onClick={() => edit(kind)} className="admin-btn admin-btn-secondary mt-5 disabled:opacity-40"><Plus size={16} />Add {kind === 'skill' ? 'skill' : 'technology'}</button>
+                    </section>;
+                })}
+            </div>}
         </div>
-    );
-
-    if (loading) {
-        return (
-            <>
-                <TopBar title="Skills" breadcrumb="Admin / Skills" />
-                <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-accent" size={24} /></div>
-            </>
-        );
-    }
-
-    return (
-        <>
-            <TopBar title="Skills" breadcrumb="Admin / Skills" />
-            <div className="p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Skills */}
-                    <div className="admin-card">
-                        <div className="flex items-center gap-2 mb-4">
-                            <Layers size={18} className="text-accent" />
-                            <h3 className="text-sm font-body font-medium text-text-primary">Skills</h3>
-                            <span className="text-xs text-text-secondary ml-auto">{skillItems.length} items</span>
-                        </div>
-                        {renderList(skillItems, 'skill')}
-                    </div>
-
-                    {/* Tech Stack */}
-                    <div className="admin-card">
-                        <div className="flex items-center gap-2 mb-4">
-                            <Cpu size={18} className="text-accent" />
-                            <h3 className="text-sm font-body font-medium text-text-primary">Tech Stack</h3>
-                            <span className="text-xs text-text-secondary ml-auto">{techItems.length} items</span>
-                        </div>
-                        {renderList(techItems, 'tech')}
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+        <FormModal open={open} onClose={() => { if (!saving) setOpen(false); }} title={`${editingId ? 'Edit' : 'Add'} ${form.category === 'skill' ? 'skill' : 'technology'}`}>
+            <form onSubmit={save} className="space-y-5">
+                <div><label className="block text-sm mb-2" htmlFor="expertise-name">Name</label><input id="expertise-name" required maxLength={200} className="admin-input" value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} /></div>
+                <div><label className="block text-sm mb-2" htmlFor="expertise-category">Category</label><input id="expertise-category" required maxLength={100} list="expertise-categories" className="admin-input" value={form.group_name} onChange={event => setForm({ ...form, group_name: event.target.value })} placeholder="Choose a category or type a new one" /><datalist id="expertise-categories">{Array.from(new Set([...(form.category === 'skill' ? SKILL_CATEGORIES : TECH_CATEGORIES), ...items.filter(item => item.category === form.category && item.group_name).map(item => item.group_name!)])).map(name => <option key={name} value={name} />)}</datalist></div>
+                {form.category === 'skill' && <div><label className="block text-sm mb-2" htmlFor="expertise-level">Proficiency</label><select id="expertise-level" className="admin-input" value={form.level || 'Advanced'} onChange={event => setForm({ ...form, level: event.target.value as Skill['level'] })}>{['Fundamentals', 'Intermediate', 'Advanced', 'Expert', 'Beginner'].map(level => <option key={level}>{level}</option>)}</select></div>}
+                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary disabled:opacity-50">{saving && <Loader2 size={16} className="animate-spin" />}Save</button>
+            </form>
+        </FormModal>
+    </>;
 }

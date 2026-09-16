@@ -835,3 +835,11 @@ textarea.input-field { resize: vertical; min-height: 140px; }
 
 @media (max-width: 1023px) { .site-header .btn-ghost { display: none; } }
 .admin-content, .credential-card, .spotlight-card { overflow-wrap: anywhere; }
+
+/* Capabilities use structured rows; the tool collection uses compact visual chips. */
+.tech-category { display: grid; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-secondary); }
+.tech-chip { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; padding: .5rem .85rem .5rem .5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); transition: transform .2s ease, border-color .2s ease; }
+.tech-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; color: var(--accent-2); background: var(--bg-elevated); font-family: var(--font-jetbrains), monospace; font-size: 11px; font-weight: 500; }
+@media (min-width: 1024px) { .tech-category { grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 2rem; padding: 1.75rem; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .tech-chip:hover { transform: translateY(-2px); border-color: var(--accent-2); } }
+@media (max-width: 639px) { .tech-category { padding: 1.25rem; } }

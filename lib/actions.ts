@@ -73,9 +73,10 @@ const certificationSchema = z.object({
 const skillSchema = z.object({
     name: z.string().min(1, 'Skill name is required'),
     category: z.enum(['skill', 'tech']),
-    level: z.enum(['Beginner', 'Intermediate', 'Advanced', 'Expert']),
+    group_name: z.string().trim().min(1, 'Choose a category').max(100),
+    level: z.enum(['Beginner', 'Fundamentals', 'Intermediate', 'Advanced', 'Expert']).nullable(),
     sort_order: z.number().int(),
-});
+}).refine(value => value.category === 'tech' ? value.level === null : value.level !== null, { message: 'Skills require a level; technologies must not have a proficiency level.' });
 
 // ═══════════════════════════════════════════════════
 // HELPERS

@@ -1,3 +1,4 @@
+import { DEFAULT_EXPERTISE } from '@/lib/content/expertise';
 import { createClient } from '@/lib/supabase/server';
 import type { Profile, Project, ProjectCategory, Experience, Certification, Skill } from '@/types';
 
@@ -110,10 +111,13 @@ export async function getSkills(): Promise<Skill[]> {
 
     if (error) {
         console.error('Error fetching skills:', error.message);
-        return [];
+        return DEFAULT_EXPERTISE;
     }
 
-    return (data ?? []) as Skill[];
+    // Old, ungrouped entries stay available in admin without mixing into the new sections.
+    const rows = (data ?? []) as Skill[];
+    if (!rows.length || !Object.prototype.hasOwnProperty.call(rows[0], 'group_name')) return DEFAULT_EXPERTISE;
+    return rows.filter(row => row.group_name?.trim());
 }
 
 export async function getDashboardStats() {

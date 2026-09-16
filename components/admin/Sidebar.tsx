@@ -26,7 +26,7 @@ const navItems = [
     { label: 'Projects', href: '/admin/projects', icon: FolderKanban },
     { label: 'Experience', href: '/admin/experience', icon: Briefcase },
     { label: 'Certifications', href: '/admin/certifications', icon: Award },
-    { label: 'Skills', href: '/admin/skills', icon: Zap },
+    { label: 'Skills & Tech', href: '/admin/skills', icon: Zap },
     { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 

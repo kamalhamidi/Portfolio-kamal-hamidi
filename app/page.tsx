@@ -4,6 +4,7 @@ import AboutSection from '@/components/portfolio/AboutSection';
 import ExperienceSection from '@/components/portfolio/ExperienceSection';
 import ProjectsSection from '@/components/portfolio/ProjectsSection';
 import CertificationsSection from '@/components/portfolio/CertificationsSection';
+import TechStackSection from '@/components/portfolio/TechStackSection';
 import SkillsSection from '@/components/portfolio/SkillsSection';
 import ContactSection from '@/components/portfolio/ContactSection';
 import Footer from '@/components/portfolio/Footer';
@@ -38,6 +39,7 @@ export default async function HomePage() {
             <ProjectsSection projects={projects} categories={categories} />
             <CertificationsSection certifications={certifications} />
             <SkillsSection skills={skills} />
+            <TechStackSection skills={skills} />
             <ContactSection profile={profile} />
             <Footer profile={profile} />
         </main>

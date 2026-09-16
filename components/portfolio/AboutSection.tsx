@@ -4,7 +4,6 @@ import { useRef, useEffect, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Briefcase, FolderGit2, Users, Sparkles } from 'lucide-react';
 import type { Profile, Skill } from '@/types';
-import { getLevelOpacity } from '@/lib/utils';
 import SectionHeading from './SectionHeading';
 import SpotlightCard from './SpotlightCard';
 
@@ -43,28 +42,6 @@ function AnimatedCounter({ value }: { value: number }) {
     );
 }
 
-function TechMarquee({ skills }: { skills: Skill[] }) {
-    const techSkills = skills.filter((s) => s.category === 'tech');
-    const names = techSkills.length > 0 ? techSkills.map((s) => s.name) : ['React', 'Next.js', 'TypeScript', 'Node.js'];
-    const doubled = [...names, ...names];
-
-    return (
-        <div className="overflow-hidden py-6 marquee-mask">
-            <div className="marquee-track animate-marquee-left">
-                {doubled.map((name, i) => (
-                    <span
-                        key={`${name}-${i}`}
-                        className="flex items-center gap-3 text-sm font-mono text-text-secondary/70 whitespace-nowrap"
-                    >
-                        <span className="w-1 h-1 rounded-full bg-accent/50" />
-                        {name}
-                    </span>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 export default function AboutSection({ profile, skills }: AboutSectionProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const inView = useInView(sectionRef, { once: true, margin: '-100px' });
@@ -73,10 +50,9 @@ export default function AboutSection({ profile, skills }: AboutSectionProps) {
         { value: profile?.years_experience ?? 0, label: 'Years Experience', icon: Briefcase },
         { value: profile?.projects_count ?? 0, label: 'Projects', icon: FolderGit2 },
         { value: profile?.clients_count ?? 0, label: 'Clients', icon: Users },
-        { value: skills.length, label: 'Skills', icon: Sparkles },
+        { value: skills.filter(skill => skill.category === 'skill').length, label: 'Skills', icon: Sparkles },
     ];
 
-    const skillItems = skills.filter((s) => s.category === 'skill');
 
     return (
         <section id="about" ref={sectionRef} className="relative py-32 px-6 overflow-hidden">
@@ -128,38 +104,14 @@ export default function AboutSection({ profile, skills }: AboutSectionProps) {
                             </p>
                         </div>
 
-                        {/* Skill Tags */}
-                        {skillItems.length > 0 && (
-                            <div className="flex flex-wrap gap-2">
-                                {skillItems.map((skill, i) => (
-                                    <motion.span
-                                        key={skill.id}
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={inView ? { opacity: 1, scale: 1 } : {}}
-                                        transition={{ delay: 0.5 + i * 0.04 }}
-                                        className="px-3 py-1.5 rounded-full text-xs font-mono glass hover:-translate-y-0.5 transition-transform duration-200"
-                                        style={{
-                                            borderColor: `rgba(0, 212, 255, ${getLevelOpacity(skill.level)})`,
-                                            color: `rgba(0, 212, 255, ${Math.max(getLevelOpacity(skill.level), 0.5)})`,
-                                        }}
-                                    >
-                                        {skill.name} • {skill.level}
-                                    </motion.span>
-                                ))}
-                            </div>
-                        )}
+                        <div className="flex flex-wrap gap-3">
+                            <a href="#skills" className="btn-ghost">Explore skills</a>
+                            <a href="#tech-stack" className="btn-ghost">Explore tech stack</a>
+                        </div>
                     </motion.div>
                 </div>
 
-                {/* Tech Marquee */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={inView ? { opacity: 1 } : {}}
-                    transition={{ delay: 0.6 }}
-                    className="mt-20 border-t border-b border-border"
-                >
-                    <TechMarquee skills={skills} />
-                </motion.div>
+
             </div>
         </section>
     );

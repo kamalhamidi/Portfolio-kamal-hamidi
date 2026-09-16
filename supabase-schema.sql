@@ -90,7 +90,8 @@ CREATE TABLE IF NOT EXISTS skills (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   category TEXT CHECK (category IN ('skill', 'tech')) NOT NULL,
-  level TEXT CHECK (level IN ('Beginner', 'Intermediate', 'Advanced', 'Expert')) NOT NULL,
+  group_name TEXT,
+  level TEXT CHECK ((category = 'tech' AND level IS NULL) OR (category = 'skill' AND level IS NOT NULL AND level IN ('Beginner', 'Fundamentals', 'Intermediate', 'Advanced', 'Expert'))),
   sort_order INT DEFAULT 0
 );
 

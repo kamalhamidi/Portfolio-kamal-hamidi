@@ -72,7 +72,8 @@ export interface Skill {
     id: string;
     name: string;
     category: 'skill' | 'tech';
-    level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+    group_name?: string | null;
+    level: 'Beginner' | 'Fundamentals' | 'Intermediate' | 'Advanced' | 'Expert' | null;
     sort_order: number;
 }
 
