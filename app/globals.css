@@ -836,10 +836,58 @@ textarea.input-field { resize: vertical; min-height: 140px; }
 @media (max-width: 1023px) { .site-header .btn-ghost { display: none; } }
 .admin-content, .credential-card, .spotlight-card { overflow-wrap: anywhere; }
 
-/* Capabilities use structured rows; the tool collection uses compact visual chips. */
-.tech-category { display: grid; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-secondary); }
-.tech-chip { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; padding: .5rem .85rem .5rem .5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); transition: transform .2s ease, border-color .2s ease; }
-.tech-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; color: var(--accent-2); background: var(--bg-elevated); font-family: var(--font-jetbrains), monospace; font-size: 11px; font-weight: 500; }
-@media (min-width: 1024px) { .tech-category { grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 2rem; padding: 1.75rem; } }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .tech-chip:hover { transform: translateY(-2px); border-color: var(--accent-2); } }
-@media (max-width: 639px) { .tech-category { padding: 1.25rem; } }
+
+/* Skills and technology share typography, with distinct card treatments. */
+.expertise-intro { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.5rem; }
+.expertise-intro .section-heading { margin-bottom: 1.25rem; }
+.expertise-subtitle { max-width: 680px; color: var(--text-secondary); font-size: 1rem; line-height: 1.8; }
+.expertise-summary { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; padding: .5rem 0 .5rem 1.5rem; border-left: 1px solid var(--border); }
+.expertise-summary strong { color: var(--accent); font-family: var(--font-cormorant), serif; font-size: 3.5rem; font-weight: 500; line-height: 1; }
+.expertise-summary span { color: var(--text-secondary); font-size: .75rem; line-height: 1.7; }
+.expertise-summary-tech strong { color: var(--accent-2); }
+.capability-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.capability-featured { grid-column: 1 / -1; min-width: 0; }
+.capability-card { padding: 1.75rem; height: 100%; }
+.capability-featured .capability-card { background: linear-gradient(125deg, var(--bg-elevated), var(--bg-secondary) 75%); border-top: 2px solid var(--accent); }
+.expertise-card-heading { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.5rem; }
+.expertise-category-icon { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px; border: 1px solid var(--border); color: var(--accent); background: var(--accent-glow); }
+.expertise-eyebrow { font-family: var(--font-jetbrains), monospace; font-size: .6rem; text-transform: uppercase; letter-spacing: .13em; color: var(--text-secondary); margin-bottom: .3rem; }
+.expertise-card-heading h3 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; text-wrap: balance; }
+.expertise-card-index { margin-left: auto; align-self: start; padding-top: .2rem; color: var(--text-secondary); opacity: .55; font: .7rem var(--font-jetbrains), monospace; }
+.capability-featured .capability-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+.capability-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--border); }
+.capability-name { min-width: 0; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.65; }
+.capability-level { font-size: .65rem; letter-spacing: .01em; }
+.tech-category-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+.tech-category { grid-column: span 6; min-width: 0; padding: 1.75rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-secondary); transition: border-color .25s ease; }
+.tech-category:first-child { grid-column: span 7; background: linear-gradient(150deg, var(--bg-elevated), var(--bg-secondary)); }
+.tech-category:nth-child(2) { grid-column: span 5; }
+.tech-category:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tech-category .expertise-category-icon { color: var(--accent-2); background: var(--bg-elevated); }
+.tech-category .expertise-card-heading { padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.tech-chip-list { display: flex; flex-wrap: wrap; gap: .65rem; min-width: 0; }
+.tech-chip { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; padding: .55rem .9rem .55rem .55rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-primary); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.tech-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: var(--bg-elevated); font-family: var(--font-jetbrains), monospace; font-size: 11px; font-weight: 500; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tech-chip:hover { transform: translateY(-3px); border-color: var(--accent-2); background: var(--bg-elevated); }
+  .tech-category:hover { border-color: var(--accent-2); }
+}
+@media (max-width: 1023px) {
+  .expertise-intro { align-items: start; flex-direction: column; gap: 1.25rem; }
+  .expertise-summary { padding: 0; border-left: 0; }
+  .expertise-summary strong { font-size: 2.5rem; }
+  .capability-featured .capability-list { grid-template-columns: 1fr; }
+  .tech-category:first-child, .tech-category:nth-child(2) { grid-column: span 6; }
+}
+@media (max-width: 767px) {
+  .capability-grid { grid-template-columns: 1fr; }
+  .tech-category-grid { grid-template-columns: 1fr; }
+  .tech-category, .tech-category:first-child, .tech-category:nth-child(2) { grid-column: 1 / -1; }
+  .capability-card, .tech-category { padding: 1.25rem; }
+  .expertise-card-heading { gap: .75rem; }
+}
+@media (max-width: 379px) {
+  .capability-row { flex-wrap: wrap; gap: .4rem; }
+  .capability-name { flex-basis: 100%; }
+  .expertise-card-index { display: none; }
+}

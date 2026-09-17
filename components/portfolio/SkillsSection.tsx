@@ -8,7 +8,7 @@ import { groupExpertise, SKILLS_SUBTITLE } from '@/lib/content/expertise';
 import SectionHeading from './SectionHeading';
 import SpotlightCard from './SpotlightCard';
 
-const icons = [BrainCircuit, Code2, ServerCog, Ticket, Users];
+const icons: Record<string, typeof Layers> = { 'AI & Data Science': BrainCircuit, 'Software Engineering': Code2, 'DevOps & Technical Support': ServerCog, 'Event Technology & Operations': Ticket, 'Professional Skills': Users };
 const levels: Record<string, string> = {
     Advanced: 'text-accent border-accent/20 bg-accent/10',
     Intermediate: 'text-amber-300 border-amber-300/20 bg-amber-300/5',
@@ -23,21 +23,25 @@ export default function SkillsSection({ skills }: { skills: Skill[] }) {
     const groups = groupExpertise(skills, 'skill');
     return <section id="skills" ref={ref} className="relative py-32 px-6 bg-bg-secondary/50" aria-label="Skills">
         <div className="max-w-7xl mx-auto">
-            <SectionHeading label="// 05 Capabilities" title="Skills" inView={inView} />
-            <p className="-mt-5 mb-10 max-w-2xl text-base sm:text-lg leading-relaxed text-text-secondary">{SKILLS_SUBTITLE}</p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-start">
+            <div className="expertise-intro">
+                <div><SectionHeading label="// 05 Capabilities" title="Skills" inView={inView} />
+                    <p className="expertise-subtitle">{SKILLS_SUBTITLE}</p></div>
+                <div className="expertise-summary"><strong>{groups.reduce((total, group) => total + group.items.length, 0)}</strong><span>capabilities<br />across {groups.length} disciplines</span></div>
+            </div>
+            <div className="capability-grid">
                 {groups.map((group, index) => {
-                    const Icon = icons[index] || Layers;
-                    return <motion.div key={group.name} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.4 }}>
-                        <SpotlightCard className="p-5 sm:p-7 !transform-none">
-                            <div className="flex items-center gap-3 mb-5">
-                                <span className="credential-icon shrink-0" aria-hidden="true"><Icon size={21} /></span>
-                                <h3 className="text-lg sm:text-xl font-medium leading-snug">{group.name}</h3>
+                    const Icon = icons[group.name] || Layers;
+                    return <motion.div className={index === 0 ? "capability-featured" : "min-w-0"} key={group.name} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.4 }}>
+                        <SpotlightCard className="capability-card !transform-none">
+                            <div className="expertise-card-heading">
+                                <span className="expertise-category-icon" aria-hidden="true"><Icon size={22} /></span>
+                                <div className="min-w-0"><p className="expertise-eyebrow">{index === 0 ? 'Core expertise' : 'Capabilities'}</p><h3>{group.name}</h3></div>
+                                <span className="expertise-card-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                             </div>
-                            <ul className="divide-y divide-border">
-                                {group.items.map(skill => <li key={skill.id} className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-x-4 gap-y-2 py-3.5">
-                                    <span className="text-sm sm:text-base leading-relaxed min-w-0 break-words">{skill.name}</span>
-                                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs ${levels[skill.level || 'Fundamentals']}`}>{skill.level || 'Fundamentals'}</span>
+                            <ul className="capability-list">
+                                {group.items.map(skill => <li key={skill.id} className="capability-row">
+                                    <span className="capability-name">{skill.name}</span>
+                                    <span className={`capability-level shrink-0 rounded-full border px-2.5 py-1 text-xs ${levels[skill.level || 'Fundamentals']}`}>{skill.level || 'Fundamentals'}</span>
                                 </li>)}
                             </ul>
                         </SpotlightCard>
