@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, useMemo } from 'react';
+import Link from 'next/link';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Star, ArrowUpRight, X } from 'lucide-react';
 import type { Project, ProjectCategory } from '@/types';
@@ -338,6 +339,12 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                         </button>
                     </motion.div>
                 )}
+
+                <div className="mt-8 text-center">
+                    <Link href="/portfolio" className="btn-ghost">
+                        View full portfolio <ArrowUpRight size={16} />
+                    </Link>
+                </div>
 
                 {filteredProjects.length === 0 && (
                     <p className="text-center text-text-secondary py-12">

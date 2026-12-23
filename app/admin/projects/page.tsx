@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TopBar from '@/components/admin/TopBar';
 import DataTable, { type Column } from '@/components/admin/DataTable';
@@ -17,8 +18,9 @@ import {
     deleteProjectCategory,
     toggleProjectHomeVisibility,
 } from '@/lib/actions';
+import { projectPath } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Loader2, Plus, Star, Upload, X, Eye, EyeOff, FolderTree, Pencil, Trash2, Check } from 'lucide-react';
+import { Loader2, Plus, Star, Upload, X, Eye, EyeOff, FolderTree, Pencil, Trash2, Check, ExternalLink } from 'lucide-react';
 import type { Project, ProjectCategory } from '@/types';
 
 const emptyProject: Omit<Project, 'id' | 'created_at'> = {
@@ -287,6 +289,21 @@ export default function ProjectsPage() {
                 </button>
             ),
         },
+        {
+            key: 'page',
+            label: 'Page',
+            render: (p) => (
+                <Link
+                    href={projectPath(p)}
+                    target="_blank"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-xs text-text-secondary hover:text-accent transition-colors"
+                    aria-label={`View the page for ${p.name}`}
+                >
+                    <ExternalLink size={12} />
+                    View
+                </Link>
+            ),
+        },
     ];
 
     return (
@@ -446,7 +463,7 @@ export default function ProjectsPage() {
                     </div>
 
                     <div>
-                        <label className="block text-xs text-text-secondary mb-1">Description</label>
+                        <label className="block text-xs text-text-secondary mb-1">Short description (project cards and page intro)</label>
                         <textarea
                             rows={3}
                             value={form.description || ''}
@@ -456,13 +473,16 @@ export default function ProjectsPage() {
                     </div>
 
                     <div>
-                        <label className="block text-xs text-text-secondary mb-1">Long Description</label>
+                        <label className="block text-xs text-text-secondary mb-1">Full details (project page)</label>
                         <textarea
-                            rows={5}
+                            rows={12}
                             value={form.long_description || ''}
                             onChange={(e) => setForm({ ...form, long_description: e.target.value })}
-                            className="admin-input resize-none"
+                            className="admin-input resize-y"
                         />
+                        <p className="mt-1 text-xs text-text-secondary">
+                            Formatting: **bold**, # Heading, - list item. Leave a blank line between paragraphs.
+                        </p>
                     </div>
 
                     {/* Tags */}

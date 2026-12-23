@@ -50,8 +50,15 @@ export function getLevelOpacity(level: string): number {
 
 export function slugify(text: string): string {
     return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^\w\s-]/g, '')
         .replace(/[\s_-]+/g, '-')
         .replace(/^-+|-+$/g, '');
+}
+
+/** Public URL of a project page. The ID suffix keeps it unique and lets old links survive a rename. */
+export function projectPath(project: { id: string; name: string }): string {
+    return `/portfolio/${[slugify(project.name), project.id.slice(0, 8)].filter(Boolean).join('-')}`;
 }

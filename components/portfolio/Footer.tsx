@@ -10,10 +10,11 @@ interface FooterProps {
 }
 
 const footerLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'About', href: '/#about' },
+    { label: 'Experience', href: '/#experience' },
+    { label: 'Projects', href: '/#projects' },
+    { label: 'Portfolio', href: '/portfolio' },
+    { label: 'Contact', href: '/#contact' },
 ];
 
 export default function Footer({ profile }: FooterProps) {
