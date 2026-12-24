@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { MapPin, ArrowUpRight, ArrowDown, Download, Github, Linkedin, Mail, Globe } from 'lucide-react';
 import type { Profile } from '@/types';
@@ -43,7 +44,7 @@ export default function HeroSection({ profile }: { profile: Profile | null }) {
                     </motion.div>
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }} className="portrait-card">
                         <div className="portrait-image">
-                            {profile?.photo_url ? <img src={profile.photo_url} alt={name} fetchPriority="high" className="h-full w-full object-cover" /> : <div className="portrait-monogram" aria-hidden="true">{parts.map((part) => part[0]).slice(0, 2).join('')}</div>}
+                            {profile?.photo_url ? <Image src={profile.photo_url} alt={name} fill priority sizes="(max-width: 560px) 100vw, 520px" className="object-cover" /> : <div className="portrait-monogram" aria-hidden="true">{parts.map((part) => part[0]).slice(0, 2).join('')}</div>}
                             <div className="portrait-shade" />
                             <span className="portrait-index" aria-hidden="true">PORTFOLIO / 01</span>
                             <div className="portrait-caption"><span className="text-xs uppercase tracking-[0.2em] text-white/70">Meet the person behind the work</span><p className="mt-2 text-2xl text-white">{name}</p></div>

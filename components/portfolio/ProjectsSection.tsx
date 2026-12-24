@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Star, ArrowUpRight, X } from 'lucide-react';
@@ -122,8 +123,10 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                 {/* Image */}
                                 <div className="relative h-64 lg:h-auto overflow-hidden bg-bg-elevated group">
                                     {featured.image_url ? (
-                                        <img
-                                            loading="lazy"
+                                        <Image
+                                            width={1280}
+                                            height={800}
+                                            sizes="(min-width: 1024px) 640px, 100vw"
                                             src={featured.image_url}
                                             alt={featured.name}
                                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -241,11 +244,12 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
                                     {/* Image */}
                                     <div className="relative h-48 shrink-0 overflow-hidden bg-bg-elevated">
                                         {project.image_url ? (
-                                            <img
-                                                loading="lazy"
+                                            <Image
+                                                fill
+                                                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
                                                 src={project.image_url}
                                                 alt={project.name}
-                                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-accent/5 to-[#7b61ff]/5">
@@ -393,10 +397,12 @@ export default function ProjectsSection({ projects, categories }: ProjectsSectio
 
                         {selectedProject.image_url && (
                             <div className="relative h-56 md:h-80 overflow-hidden">
-                                <img
+                                <Image
+                                    fill
+                                    sizes="(min-width: 896px) 896px, 100vw"
                                     src={selectedProject.image_url}
                                     alt={selectedProject.name}
-                                    className="h-full w-full object-cover"
+                                    className="object-cover"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-bg-elevated via-transparent to-transparent" />
                             </div>

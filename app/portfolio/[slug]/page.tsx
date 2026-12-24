@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react';
@@ -64,7 +65,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
                 {project.image_url && (
                     <div className="mb-12 flex justify-center overflow-hidden rounded-[20px] border border-border bg-bg-secondary">
-                        <img src={project.image_url} alt={project.name} className="max-h-[640px] w-auto object-contain" />
+                        <Image
+                            src={project.image_url}
+                            alt={project.name}
+                            width={1104}
+                            height={640}
+                            priority
+                            sizes="(min-width: 1152px) 1104px, 100vw"
+                            className="max-h-[640px] w-auto object-contain"
+                        />
                     </div>
                 )}
 

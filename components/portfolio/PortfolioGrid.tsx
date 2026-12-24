@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Star } from 'lucide-react';
 import type { Project, ProjectCategory } from '@/types';
@@ -51,11 +52,12 @@ export default function PortfolioGrid({ projects, categories }: PortfolioGridPro
                                 <SpotlightCard className="flex h-full flex-col">
                                     <div className="relative h-52 shrink-0 overflow-hidden bg-bg-elevated">
                                         {project.image_url ? (
-                                            <img
-                                                loading="lazy"
+                                            <Image
+                                                fill
+                                                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
                                                 src={project.image_url}
                                                 alt=""
-                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
                                         ) : (
                                             <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
